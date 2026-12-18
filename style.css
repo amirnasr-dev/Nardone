@@ -11,50 +11,48 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  overflow: hidden;
-}
-.intro-panel {
-  position: absolute;
-  inset-block: 0;
-  width: 50%;
   background: #651129;
-  transition: transform 650ms cubic-bezier(.76, 0, .24, 1);
-}
-.intro-panel-right { right: 0; }
-.intro-panel-left { left: 0; }
-.intro-brand {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #ffe4ae;
-  font: 900 2rem/1.3 IRANYekanX, Vazirmatn, Tahoma, sans-serif;
-  animation: intro-appear 400ms ease-out both;
-  transition: opacity 180ms ease;
-}
-.brand-intro:not(.is-opening) .intro-brand { animation: intro-appear 400ms ease-out both; }
-.brand-intro.is-opening .intro-brand { opacity: 0; animation: none; }
-.intro-seeds { position: absolute; top: calc(50% + 56px); display: flex; gap: 7px; transition: opacity 180ms ease; }
-.intro-seeds i { width: 7px; height: 9px; border-radius: 65% 45% 65% 45%; background: #e5b85c; animation: seed-pulse 900ms ease-in-out infinite alternate; }
-.intro-seeds i:nth-child(2) { animation-delay: 150ms; }
-.intro-seeds i:nth-child(3) { animation-delay: 300ms; }
-.is-opening .intro-seeds { opacity: 0; }
-@keyframes seed-pulse {
-  from { opacity: .35; transform: translateY(2px); }
-  to { opacity: 1; transform: translateY(-2px); }
-}
-.is-opening .intro-panel-right { transform: translateX(100%); }
-.is-opening .intro-panel-left { transform: translateX(-100%); }
-@keyframes intro-appear {
-  from { opacity: 0; transform: scale(.92); }
-  to { opacity: 1; transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-intro .intro-panel { transition: none; }
-  .brand-intro .intro-brand { animation: none; transition: none; }
-  .brand-intro .intro-seeds i { animation: none; }
+  opacity: 1;
+  transition: opacity 450ms ease;
 }
 
+.brand-intro.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-loader {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+}
+
+.intro-loader img {
+  width: 72px;
+  height: 72px;
+}
+
+.intro-loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(229 184 92 / 20%);
+  border-top-color: #e5b85c;
+  border-right-color: #e5b85c;
+  border-radius: 50%;
+  animation: intro-spin 900ms linear infinite;
+}
+
+@keyframes intro-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro { transition: none; }
+  .intro-loader::before { animation: none; }
+}
 @font-face {
   font-family: Vazirmatn;
   src: url("./font/Vazirmatn.woff2") format("woff2");

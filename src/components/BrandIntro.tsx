@@ -14,25 +14,22 @@ export default function BrandIntro({ loading }: BrandIntroProps) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const opening = minimumElapsed && !loading;
+  const fading = minimumElapsed && !loading;
 
   useEffect(() => {
-    if (!opening) return;
-    const timer = window.setTimeout(() => setFinished(true), 650);
+    if (!fading) return;
+    const timer = window.setTimeout(() => setFinished(true), 450);
     return () => window.clearTimeout(timer);
-  }, [opening]);
+  }, [fading]);
 
   if (finished) return null;
 
   return (
-    <div className={opening ? "brand-intro is-opening" : "brand-intro"} role="status" aria-label="در حال بارگذاری ناردونه">
-      <div className="intro-panel intro-panel-right" />
-      <div className="intro-panel intro-panel-left" />
-      <div className="intro-brand" aria-hidden="true">
+    <div className={fading ? "brand-intro is-fading" : "brand-intro"}
+      role="status" aria-label="در حال بارگذاری ناردونه">
+      <div className="intro-loader" aria-hidden="true">
         <img src={logo} width="72" height="72" alt="" />
-        <span>ناردونه</span>
       </div>
-      <div className="intro-seeds" aria-hidden="true"><i /><i /><i /></div>
     </div>
   );
 }
