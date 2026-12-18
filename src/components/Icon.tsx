@@ -5,6 +5,7 @@ const paths = {
   moon: "M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  menu: "M3 6h18 M3 12h18 M3 18h18",
   left: "M20 12H4m7-7-7 7 7 7",
   right: "M4 12h16m-7-7 7 7-7 7",
   up: "M12 20V4m-7 7 7-7 7 7",

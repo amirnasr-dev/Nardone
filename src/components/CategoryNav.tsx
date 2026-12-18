@@ -35,7 +35,7 @@ export default function CategoryNav({ categories, activeCategoryId, onPick, menu
           }
         }}>
           <summary ref={trigger} aria-label={mobile ? "منوی فروشگاه" : undefined}>
-            <Icon name="grid" size={mobile ? 22 : 18} />
+            <Icon name={mobile ? "menu" : "grid"} size={mobile ? 22 : 18} />
             {!mobile && <>دسته‌بندی‌ها<Icon name="down" size={16} /></>}
           </summary>
           <ul className="dropdown-menu popup" onClick={close}>
