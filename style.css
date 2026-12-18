@@ -651,9 +651,9 @@ footer bdi, footer .text-link { color: var(--gold); }
   .actions { gap: 8px; }
   .actions .button { min-width: 44px; padding-inline: 10px; }
   .cart-label { display: none; }
-  .brand { font-size: 1.35rem; gap: 4px; }
+  .brand { font-size: 1.15rem; gap: 4px; }
   .brand img { width: 40px; height: 40px; }
-  .brand small { display: block; font-size: .68rem; }
+  .brand small { display: block; font-size: .78rem; }
   .announcement { font-size: .78rem; min-height: 32px; }
   #categories { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; }
   .category-placeholder { min-height: 190px; }
@@ -713,7 +713,8 @@ footer bdi, footer .text-link { color: var(--gold); }
   .shelf h2 svg, .carousel-link svg, .cart-lines .art { display: none; }
   .cart-lines li { grid-template-columns: 1fr auto; }
   .hero .button { font-size: .8rem; gap: 6px; }
-  .brand { font-size: 1.27rem; }
+  .brand { font-size: 1.1rem; }
+  .brand small { font-size: .72rem; }
   .brand img { width: 31px; height: 31px; }
   .actions { gap: 2px; }
   .actions .button { padding-inline: 8px; font-size: .85rem; gap: 4px; }
