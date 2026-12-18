@@ -166,7 +166,7 @@ body:has(main :focus-visible) .notice { inset-block: 8px auto; }
   align-items: center;
   grid-template-columns: auto minmax(0, 1fr) auto;
   padding-block: 14px;
-  gap: clamp(24px, 6vw, 100px);
+  gap: 16px;
 }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--primary); font-family: IRANYekanX, Vazirmatn, Tahoma, sans-serif; font-weight: 950; font-size: 1.5rem; line-height: 1.26; }
 .brand small { display: block; font-family: Vazirmatn, Tahoma, sans-serif; font-size: .75rem; font-weight: 500; }
@@ -206,7 +206,7 @@ search {
   display: flex;
   align-items: center;
   gap: 10px;
-  justify-self: center;
+  justify-self: start;
   width: min(100%, 680px);
   background: var(--quiet);
   border-radius: var(--small-radius);
