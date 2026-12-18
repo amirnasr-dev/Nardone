@@ -8,7 +8,7 @@ export default function ThemeToggle() {
   return (
     <button className="theme-toggle icon-button" type="button" aria-label="حالت تیره"
       aria-pressed={dark} onClick={toggle} title={dark ? "حالت روشن" : "حالت تیره"}>
-      <Icon name={dark ? "sun" : "moon"} size={22} />
+      <Icon name={dark ? "sun" : "moon"} size={24} />
     </button>
   );
 }

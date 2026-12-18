@@ -75,7 +75,7 @@ export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps
               }}>
               <span className="cart-label">سبد خرید</span>
               <span className="cart-icon">
-                <Icon name="cart" size={22} />
+                <Icon name="cart" size={24} />
                 {cartCount > 0 && <span className="cart-count" aria-hidden="true">{formatCount(cartCount)}</span>}
               </span>
             </button>
