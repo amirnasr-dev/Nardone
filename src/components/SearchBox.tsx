@@ -11,13 +11,19 @@ import { LoadError } from "./Feedback";
 import Icon from "./Icon";
 import ProductArt from "./ProductArt";
 
-export default function SearchBox() {
+type SearchBoxProps = {
+  mobile?: boolean;
+  onSelect?: () => void;
+};
+
+export default function SearchBox({ mobile = false, onSelect }: SearchBoxProps) {
   const state = useCatalog();
   const catalog = state.status === "success" || state.status === "empty" ? state.data : null;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLElement>(null);
+  const resultsId = mobile ? "mobile-search-suggestions" : "search-suggestions";
   const open = active && Boolean(query.trim());
   const results = open && filterProductsByQuery(
     stateForProducts(state, catalog?.products ?? []), query, catalog?.categories ?? [],
@@ -31,8 +37,8 @@ export default function SearchBox() {
   }
 
   return (
-    <search ref={root} onKeyDown={(event) => {
-      if (event.key === "Escape" && open) {
+    <search className={mobile ? "mobile-search-box" : "desktop-search-box"} ref={root} onKeyDown={(event) => {
+      if (!mobile && event.key === "Escape" && open) {
         event.preventDefault();
         input.current?.focus();
         setActive(false);
@@ -43,16 +49,17 @@ export default function SearchBox() {
         root.current?.querySelector<HTMLAnchorElement>("li a")?.focus();
       }
     }}>
-      <Icon name="search" size={22} />
-      <span className="search-brand" aria-hidden="true">جست‌وجو در کالاهای <strong>ناردونه</strong></span>
-      <input id="search-input" type="search" autoComplete="off" placeholder="جست‌وجو در کالاهای ناردونه"
-        aria-label="جست‌وجوی کالاها" value={query} ref={input}
-        aria-controls={open ? "search-suggestions" : undefined}
-        onFocus={() => setActive(true)} onClick={() => setActive(true)}
-        onChange={(event) => { setActive(true); setQuery(event.target.value); }} />
-      {query && <button className="icon-button" aria-label="پاک کردن جست‌وجو" onClick={reset}><Icon name="close" /></button>}
+      <div className="search-field">
+        <Icon name="search" size={22} />
+        <input id={mobile ? "mobile-search-input" : "search-input"} type="search" autoComplete="off" placeholder="جست‌وجو در کالاهای ناردونه"
+          aria-label="جست‌وجوی کالاها" value={query} ref={input}
+          aria-controls={open ? resultsId : undefined}
+          onFocus={() => setActive(true)} onClick={() => setActive(true)}
+          onChange={(event) => { setActive(true); setQuery(event.target.value); }} />
+        {query && <button className="icon-button" aria-label="پاک کردن جست‌وجو" onClick={reset}><Icon name="close" /></button>}
+      </div>
       {results && (
-        <div className="popup search-results" id="search-suggestions">
+        <div className="popup search-results" id={resultsId}>
           {results.status === "loading" && <p role="status">در حال دریافت کالاها…</p>}
           {results.status === "empty" && <p role="status">کالایی برای «{query.trim()}» پیدا نشد. نام کوتاه‌تری را امتحان کنید.</p>}
           {results.status === "error" && <LoadError inline retry={state.retry} />}
@@ -63,7 +70,7 @@ export default function SearchBox() {
                 {results.data.map((item) => (
                   <li key={item.product.id}>
                     <Link to="/product/$productId" params={{ productId: String(item.product.id) }}
-                      onClick={() => setActive(false)}>
+                      onClick={() => { setActive(false); onSelect?.(); }}>
                       <ProductArt id={item.product.id} fallback={item.product.emoji} />
                       <span>
                         <strong>{item.product.name}</strong> <small>{item.product.unit}</small>

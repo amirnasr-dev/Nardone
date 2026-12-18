@@ -6,6 +6,7 @@ import { useThemeStore } from "../hooks/useThemeStore";
 import Footer from "./Footer";
 import BrandIntro from "./BrandIntro";
 import Header from "./Header";
+import MobileSearch from "./MobileSearch";
 import { Notice } from "./Notice";
 
 function StorefrontLayout() {
@@ -36,6 +37,7 @@ function StorefrontLayout() {
         </HomeCategoryContext>
       </main>
       <Footer shop={catalog?.shop ?? null} categories={categories} />
+      <MobileSearch />
       <Notice />
     </div>
   );
