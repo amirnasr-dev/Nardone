@@ -1,4 +1,11 @@
 @font-face {
+  font-family: IRANYekanX;
+  src: url("./font/IRANYekanXVF.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Vazirmatn;
   src: url("./font/Vazirmatn.woff2") format("woff2");
   font-weight: 100 900;
@@ -60,7 +67,7 @@ body { font: 1rem/1.7 Vazirmatn, Tahoma, sans-serif; color: var(--ink); backgrou
 .app { container-type: inline-size; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
 .wrap { inline-size: min(1320px, 100% - var(--gutter) * 2); margin-inline: auto; }
 main { flex: 1; padding-block: var(--space) calc(var(--section) * 1.5); }
-h1, h2 { font-weight: 850; line-height: 1.55; text-wrap: balance; }
+h1, h2 { font-family: IRANYekanX, Vazirmatn, Tahoma, sans-serif; font-weight: 850; line-height: 1.55; text-wrap: balance; }
 h1 { font-size: clamp(1.45rem, 2.2vw, 2rem); }
 h2 { font-size: clamp(1.1rem, 1.7vw, 1.5rem); }
 small { color: var(--muted); font-size: .85rem; }
@@ -159,12 +166,13 @@ body:has(main :focus-visible) .notice { inset-block: 8px auto; }
   padding-block: 14px;
   gap: clamp(24px, 6vw, 100px);
 }
-.brand { display: flex; align-items: center; gap: 8px; color: var(--primary); font-weight: 950; font-size: 1.75rem; line-height: 1.26; }
-.brand small { display: block; font-size: .75rem; font-weight: 500; }
+.brand { display: flex; align-items: center; gap: 8px; color: var(--primary); font-family: IRANYekanX, Vazirmatn, Tahoma, sans-serif; font-weight: 950; font-size: 1.75rem; line-height: 1.26; }
+.brand small { display: block; font-family: Vazirmatn, Tahoma, sans-serif; font-size: .75rem; font-weight: 500; }
 .actions, .nav-row, .nav-row > a { display: flex; align-items: center; }
 .actions { gap: 16px; }
 .theme-toggle { color: var(--ink); }
-.cart-count { min-width: 23px; padding-inline: 4px; background: var(--on-action); color: var(--action); border-radius: 6px; font-size: .8rem; }
+.cart-icon { position: relative; display: inline-flex; }
+.cart-count { position: absolute; top: -9px; left: -9px; display: grid; place-items: center; min-width: 18px; height: 18px; padding-inline: 3px; background: var(--on-action); color: var(--action); border-radius: 999px; font-size: .68rem; line-height: 1; }
 .nav-row { min-height: 46px; gap: clamp(18px, 3vw, 44px); font-weight: 550; font-size: .93rem; }
 .nav-row > a { min-height: 44px; gap: 7px; }
 .nav-row .contact { margin-inline-start: auto; color: var(--muted); }
@@ -320,6 +328,7 @@ input::-webkit-search-cancel-button { display: none; }
 }
 .product-card:focus-within, .product-card:hover { border-color: var(--primary); }
 .product-card a { display: flex; flex-direction: column; flex: 1; align-items: start; gap: 4px; border-radius: var(--small-radius); }
+.product-card a > strong { font-family: IRANYekanX, Vazirmatn, Tahoma, sans-serif; }
 .product-card .art {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   align-self: stretch;

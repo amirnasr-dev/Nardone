@@ -70,8 +70,11 @@ export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps
                 event.currentTarget.focus();
                 dialog.current?.showModal();
               }}>
-              <Icon name="cart" size={22} /><span className="cart-label">سبد خرید</span>
-              {cartCount > 0 && <span className="cart-count">{formatCount(cartCount)}</span>}
+              <span className="cart-icon">
+                <Icon name="cart" size={22} />
+                {cartCount > 0 && <span className="cart-count" aria-hidden="true">{formatCount(cartCount)}</span>}
+              </span>
+              <span className="cart-label">سبد خرید</span>
             </button>
           </div>
         </div>
