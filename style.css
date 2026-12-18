@@ -502,6 +502,7 @@ footer bdi, footer .text-link { color: var(--gold); }
   search input { height: 44px; }
   .nav-row { display: none; }
   .mobile-nav { display: block; grid-area: 1 / 1; position: relative; z-index: 1; }
+  .mobile-nav::after { content: ""; position: absolute; inset-inline-end: -5px; inset-block: 10px; width: 1px; background: var(--line); }
   .mobile-nav details { position: relative; }
   .mobile-nav summary { justify-content: center; width: 44px; height: 44px; color: var(--ink); border-radius: var(--small-radius); }
   .mobile-nav summary:hover, .mobile-nav details[open] > summary { background: var(--quiet); }
