@@ -7,8 +7,8 @@ import Icon from "./Icon";
 export default function HeroBanner({ hero }: { hero?: HomeBanner }) {
   return (
     <section className="hero">
-      <img src={heroImage} srcSet={`${smallImage} 960w, ${heroImage} 1920w`}
-        sizes="(max-width: 600px) 600px, (max-width: 1400px) 95vw, 1320px" alt="" fetchPriority="high"
+      <img src={heroImage} srcSet={`${smallImage} 960w, ${heroImage} 1536w`}
+        sizes="(max-width: 760px) 100vw, (max-width: 1400px) 95vw, 1320px" alt="" fetchPriority="high"
         onError={(event) => { event.currentTarget.hidden = true; }} />
       {hero ? (
         <div className="hero-copy">
