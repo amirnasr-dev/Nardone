@@ -580,18 +580,6 @@ footer bdi, footer .text-link { color: var(--gold); }
   .shelf-controls { display: none; }
 }
 @media (max-width: 760px) {
-  .actions .button, .theme-toggle, .mobile-nav summary,
-  .add-compact, .product-card .add-compact:disabled,
-  .stepper .icon-button, .mobile-search-content .icon-button {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .add-compact:disabled:not(:has(svg)) { font-size: .65rem; }
   .desktop-search-box { display: none; }
   .mobile-search-launch {
     position: fixed;
