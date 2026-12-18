@@ -61,7 +61,7 @@ export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps
               onPick={onCategoryPick} menu={shop?.menu ?? []} />}
           <Link className="brand" to="/" onClick={() => onCategoryPick(null)}>
             <img width="48" height="48" src={logo} alt="" />
-            <span><span className="sr-only">سوپرمارکت </span>ناردونه<small>{shop?.slogan ?? "تازه، نزدیک، به‌صرفه"}</small></span>
+            <span className="brand-word"><span className="sr-only">سوپرمارکت </span>ناردونه<small>{shop?.slogan ?? "تازه، نزدیک، به‌صرفه"}</small></span>
           </Link>
           <SearchBox />
           <div className="actions">

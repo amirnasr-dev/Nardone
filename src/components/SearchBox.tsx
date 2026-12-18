@@ -44,6 +44,7 @@ export default function SearchBox() {
       }
     }}>
       <Icon name="search" size={22} />
+      <span className="search-brand" aria-hidden="true">ناردونه</span>
       <input id="search-input" type="search" autoComplete="off" placeholder="جست‌وجو در کالاهای ناردونه"
         aria-label="جست‌وجوی کالاها" value={query} ref={input}
         aria-controls={open ? "search-suggestions" : undefined}
