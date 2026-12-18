@@ -1,25 +1,27 @@
+import { Link } from "@tanstack/react-router";
 import type { Category } from "../types";
+import ProductArt from "./ProductArt";
 import StoreLink from "./StoreLink";
 
+const illustrations = new Map([
+  ["fruits", 101], ["dairy", 201], ["bakery", 304], ["pantry", 401],
+  ["drinks", 504], ["protein", 603], ["snacks", 701],
+]);
+
 export default function CategoryList({ categories }: { categories: Category[] }) {
+  if (!categories.length) return null;
   return (
-    <>
-      <h2 id="categories" className="section-title">
-        دسته‌بندی‌ها
-      </h2>
-      <article className="flex-item-categories">
-        {categories.map((category) => (
-          <StoreLink
-            className="item"
-            href={`#${category.slug}`}
-            aria-label={`رفتن به دسته ${category.name}`}
-            key={category.id}
-          >
-            <span className="category-emoji">{category.emoji}</span>
-            <p>{category.name}</p>
-          </StoreLink>
-        ))}
-      </article>
-    </>
+    <nav id="categories" aria-label="دسته‌بندی کالاها">
+      {categories.map((category) => (
+        <StoreLink className="category" key={category.id} href={`#${category.slug}`}>
+          <ProductArt id={illustrations.get(category.slug)} fallback={category.emoji} />
+          {category.name}
+        </StoreLink>
+      ))}
+      <Link className="category" to="/plp/$carouselId" params={{ carouselId: "latest" }} search={{ sort: "default" }}>
+        <ProductArt id="market" />
+        همهٔ کالاها
+      </Link>
+    </nav>
   );
 }

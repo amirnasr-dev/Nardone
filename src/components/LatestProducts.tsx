@@ -1,27 +1,19 @@
 import { LATEST_CAROUSEL, latestProducts } from "../catalog/carousel-products";
 import { stateForProducts } from "../catalog/product-state";
+import { useCatalog } from "../hooks/useCatalog";
 import type { ProductLoadState } from "../types";
-import CarouselLink from "./CarouselLink";
-import ProductGrid from "./ProductGrid";
+import ProductShelf from "./ProductShelf";
 
-type LatestProductsProps = {
+export default function LatestProducts({ state, categoryId }: {
   state: ProductLoadState;
   categoryId: number | null;
-};
-
-export default function LatestProducts({ state, categoryId }: LatestProductsProps) {
-  const latest = state.status === "success" ? latestProducts(state.data, categoryId) : [];
-
+}) {
+  const catalog = useCatalog();
+  const category = catalog.status === "success" && catalog.data.categories.find(({ id }) => id === categoryId);
+  const latest = state.status === "success" ? latestProducts(state.data, category ? category.id : null) : [];
   return (
-    <>
-      <h2 id="latest-products" className="section-title carousel-title">
-        <span>{LATEST_CAROUSEL.title}</span>
-        <CarouselLink carouselId={LATEST_CAROUSEL.id} title={LATEST_CAROUSEL.title} />
-      </h2>
-      <ProductGrid
-        state={stateForProducts(state, latest)}
-        id="latest-carousel"
-      />
-    </>
+    <ProductShelf id="latest-products" key={categoryId} carouselId={category ? category.slug : LATEST_CAROUSEL.id}
+      title={category ? `تازه‌ترین‌های ${category.name}` : LATEST_CAROUSEL.title}
+      state={stateForProducts(state, latest)} />
   );
 }

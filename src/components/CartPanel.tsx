@@ -1,51 +1,26 @@
-import { Link } from '@tanstack/react-router';
-import type { Product } from '../types';
-import { totalPrice } from '../cart/cart';
-import { useCartStore } from '../hooks/useCartStore';
-import { formatCount, formatPrice } from '../utils/format';
+import { Link } from "@tanstack/react-router";
+import type { RefObject } from "react";
+import CartSummary from "./CartSummary";
+import Icon from "./Icon";
 
-type CartPanelProps = {
-  open: boolean;
-  products: Product[];
-  onCheckout: () => void;
-};
-
-export default function CartPanel({ open, products, onCheckout }: CartPanelProps) {
-  const cart = useCartStore((state) => state.lines);
-  const remove = useCartStore((state) => state.remove);
-  const total = totalPrice(cart, products);
+export default function CartPanel({ dialog }: { dialog: RefObject<HTMLDialogElement | null> }) {
+  const close = () => dialog.current?.close();
 
   return (
-    <aside id="cart-panel" hidden={!open}>
-      <h2>سبد خرید</h2>
-      {cart.length === 0 ? (
-        <p>سبد خرید خالی است.</p>
-      ) : (
-        <ul>
-          {cart.map((line) => {
-            const product = products.find((item) => item.id === line.productId);
-            if (!product) return null;
-
-            return (
-              <li key={line.productId}>
-                <span>
-                  {product.name} × {formatCount(line.qty)} —{' '}
-                  {formatPrice(product.price * line.qty)}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`حذف ${product.name} از سبد خرید`}
-                  onClick={() => remove(line.productId)}
-                >
-                  حذف
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <p className="cart-panel-total">جمع کل: {formatPrice(total)}</p>
-      <Link className="catalog-link cart-panel-checkout" to="/checkout" onClick={onCheckout}>تسویه‌حساب</Link>
-    </aside>
+    <dialog ref={dialog} id="cart-panel" aria-labelledby="cart-title"
+      onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <div className="panel-body">
+        <div className="section-header">
+          <h2 id="cart-title">سبد خرید</h2>
+          <button type="button" className="icon-button" aria-label="بستن سبد خرید" onClick={close}>
+            <Icon name="close" size={24} />
+          </button>
+        </div>
+        <CartSummary editable>
+          <Link className="button" to="/checkout" onClick={close}>تسویه‌حساب <Icon name="left" /></Link>
+        </CartSummary>
+        <button className="text-link" type="button" onClick={close}>ادامهٔ خرید</button>
+      </div>
+    </dialog>
   );
 }

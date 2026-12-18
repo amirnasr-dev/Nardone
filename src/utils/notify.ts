@@ -1,9 +1,7 @@
-import { Notyf } from "notyf";
-import "notyf/notyf.min.css";
+import { create } from "zustand";
 
-export const notyf = new Notyf({
-  duration: 6000,
-  position: { x: "right", y: "bottom" },
-  ripple: true,
-  dismissible: true,
-});
+export const useNotice = create<{ message: string; sequence: number }>(() => ({ message: "", sequence: 0 }));
+
+export function notify(message: string) {
+  useNotice.setState(({ sequence }) => ({ message, sequence: sequence + 1 }));
+}

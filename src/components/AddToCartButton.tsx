@@ -1,27 +1,31 @@
-import confetti from "canvas-confetti";
 import { useCartStore } from "../hooks/useCartStore";
 import type { ProductView } from "../types";
-import { notyf } from "../utils/notify";
+import { formatCount } from "../utils/format";
+import { notify } from "../utils/notify";
+import Icon from "./Icon";
 
 export default function AddToCartButton({ item, compact = false }: { item: ProductView; compact?: boolean }) {
   const add = useCartStore((state) => state.add);
   const { id, name } = item.product;
-  const isOutOfStock = item.stock === 0;
+  const quantity = useCartStore((state) => state.lines.find((line) => line.productId === id)?.qty ?? 0);
+  const full = item.stock !== undefined && quantity >= item.stock;
+  const label = item.stock === 0 ? "ناموجود" : full ? "تمام موجودی در سبد" : "افزودن به سبد خرید";
 
   return (
-    <button
-      className="buynow-btn"
-      type="button"
-      data-product-id={id}
-      aria-label={isOutOfStock ? `${name} ناموجود است` : `افزودن ${name} به سبد خرید`}
-      disabled={isOutOfStock}
+    <button className={compact ? "button add-compact" : "button"} type="button" data-product-id={id}
+      aria-label={`${label}، ${name}${quantity ? `، ${formatCount(quantity)} در سبد` : ""}`}
+      title={label} disabled={full}
       onClick={() => {
         add(id);
-        notyf.success(`${name} با موفقیت به سبد خرید اضافه شد!`);
-        confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
-      }}
-    >
-      {compact ? "+" : isOutOfStock ? "ناموجود" : "افزودن به سبد خرید"}
+        notify(`${name} به سبد اضافه شد`);
+      }}>
+      {compact && full ? (quantity ? <Icon name="check" /> : "ناموجود") : (
+        <>
+          {!full && <Icon name="plus" />}
+          {!compact && label}
+        </>
+      )}
+      {quantity > 0 && <span className="quantity">{formatCount(quantity)}</span>}
     </button>
   );
 }

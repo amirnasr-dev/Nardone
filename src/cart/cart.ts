@@ -1,4 +1,5 @@
-import type { CartLine, Product } from '../types.ts';
+import type { CartLine, Product, ProductView } from '../types.ts';
+import { productPrice } from '../catalog/product-price.ts';
 
 export function addItem(lines: readonly CartLine[], productId: number): CartLine[] {
   const exists = lines.some((l) => l.productId === productId);
@@ -33,4 +34,19 @@ export function totalPrice(
 
 export function countCartItems(lines: readonly CartLine[]): number {
   return lines.reduce((sum, line) => sum + line.qty, 0);
+}
+
+export function summarizeCart(lines: readonly CartLine[], catalog: readonly ProductView[]) {
+  const byId = new Map(catalog.map((item) => [item.product.id, item]));
+  const items = lines.map((line) => {
+    const item = byId.get(line.productId);
+    const subtotal = item ? productPrice(item) * line.qty : 0;
+    return { ...line, item, subtotal };
+  });
+  return {
+    items,
+    total: items.reduce((sum, { subtotal }) => sum + subtotal, 0),
+    canCheckout: items.length > 0 && items.every(({ item, qty }) =>
+      item && (item.stock === undefined || qty <= item.stock)),
+  };
 }

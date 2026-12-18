@@ -2,9 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { CAROUSEL_PREVIEW_LIMIT, carouselProducts, configuredCategoryCarousel } from "../catalog/carousel-products";
 import { stateForProducts } from "../catalog/product-state";
 import type { CarouselConfig, Catalog, ProductLoadState } from "../types";
-import CarouselLink from "./CarouselLink";
-import ProductGrid from "./ProductGrid";
-import SaleCountdown from "./SaleCountdown";
+import ProductShelf from "./ProductShelf";
 
 type HomeCarouselsProps = {
   catalog: Catalog | null;
@@ -27,16 +25,8 @@ export default function HomeCarousels({ catalog, carousels, state, id, afterSect
           : slugs.has(carousel.id) ? `carousel-${carousel.id}` : carousel.id;
         return (
           <Fragment key={carousel.id}>
-            <section>
-              <h2 className="section-title carousel-title" id={sectionId}>
-                <span className="carousel-title-content">
-                  <span>{carousel.emoji} {carousel.title}</span>
-                  {carousel.source === "offers" && <SaleCountdown />}
-                </span>
-                <CarouselLink carouselId={carousel.id} title={carousel.title} />
-              </h2>
-              <ProductGrid state={stateForProducts(state, items)} />
-            </section>
+            <ProductShelf id={sectionId} title={carousel.title} carouselId={carousel.id}
+              offers={carousel.source === "offers"} state={stateForProducts(state, items)} />
             {afterSection?.(index)}
           </Fragment>
         );

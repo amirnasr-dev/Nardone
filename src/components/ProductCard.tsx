@@ -2,43 +2,36 @@ import { Link } from "@tanstack/react-router";
 import { memo } from "react";
 import { productPrice } from "../catalog/product-price";
 import type { ProductView } from "../types";
-import { formatPrice } from "../utils/format";
+import { formatCount, formatPrice } from "../utils/format";
 import AddToCartButton from "./AddToCartButton";
+import ProductArt from "./ProductArt";
 
-type ProductCardProps = {
-  item: ProductView;
-};
-
-export default memo(function ProductCard({ item }: ProductCardProps) {
-  const { product, offer, stock } = item;
-  const isOutOfStock = stock === 0;
-  const finalPrice = productPrice(item);
-
+export function Price({ item }: { item: ProductView }) {
   return (
-    <article className={`product-cart${isOutOfStock ? " out-of-stock" : ""}`}>
-      {offer && !isOutOfStock && (
-        <span className="offer-badge">{offer.percent}٪ تخفیف</span>
-      )}
-      {isOutOfStock && <span className="stock-badge">ناموجود</span>}
-      <div className="img">
-        <span
-          className="img-product"
-          style={{ fontSize: "4rem", display: "grid", placeItems: "center" }}
-        >
-          {product.emoji || "📦"}
-        </span>
-      </div>
-      <div className="product-details">
-        <p className="product-description">
-          <Link to="/product/$productId" params={{ productId: String(product.id) }}>{product.name}</Link>
-        </p>
-        <span className="product-unit">{product.unit || ""}</span>
-      </div>
-      <div className="card-btn">
-        <div className="prices">
-          {offer && <span className="price-old">{formatPrice(product.price)}</span>}
-          <p className="price-label">{formatPrice(finalPrice)}</p>
-        </div>
+    <span className="prices">
+      {item.offer && <del><span className="sr-only">قیمت قبلی </span>{formatPrice(item.product.price)}</del>}
+      <strong>{formatPrice(productPrice(item))}</strong>
+    </span>
+  );
+}
+
+export function Discount({ item }: { item: ProductView }) {
+  if (!item.offer || item.stock === 0) return null;
+  return <span className="discount">{formatCount(item.offer.percent)}٪<span className="sr-only"> تخفیف</span></span>;
+}
+
+export default memo(function ProductCard({ item }: { item: ProductView }) {
+  const { product } = item;
+  return (
+    <article className="product-card">
+      <Discount item={item} />
+      <Link to="/product/$productId" params={{ productId: String(product.id) }}>
+        <ProductArt id={product.id} fallback={product.emoji} />
+        <strong>{product.name}</strong>
+        <small>{product.unit}</small>
+      </Link>
+      <div className="card-bottom">
+        <Price item={item} />
         <AddToCartButton item={item} compact />
       </div>
     </article>

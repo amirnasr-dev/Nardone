@@ -1,139 +1,85 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import logo from '../../image/pomegranate-logo-02.svg';
-import CategoryNav from './CategoryNav';
-import CartPanel from './CartPanel';
-import SearchBox from './SearchBox';
-import ThemeToggle from './ThemeToggle';
-import type { Category, Product, ProductLoadState, Shop } from '../types';
-import { countCartItems } from '../cart/cart';
-import { useCartStore } from '../hooks/useCartStore';
-import { SHOP_PROFILE } from '../shop-profile';
-import { formatCount } from '../utils/format';
+import { Link, useLocation } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import logo from "../../image/pomegranate-logo-02.svg";
+import { countCartItems } from "../cart/cart";
+import { useCartStore } from "../hooks/useCartStore";
+import { useCatalog } from "../hooks/useCatalog";
+import { SHOP_PROFILE } from "../shop-profile";
+import { formatCount } from "../utils/format";
+import { useNotice } from "../utils/notify";
+import CartPanel from "./CartPanel";
+import CategoryNav from "./CategoryNav";
+import Icon from "./Icon";
+import SearchBox from "./SearchBox";
+import ThemeToggle from "./ThemeToggle";
 
 type HeaderProps = {
-  products: Product[];
-  categories: Category[];
   activeCategoryId: number | null;
   onCategoryPick: (categoryId: number | null) => void;
-  shop: Shop | null;
-  query: string;
-  onQueryChange: (query: string) => void;
-  searchState: ProductLoadState;
-  onRetry: () => void;
 };
 
-export default function Header({
-  products,
-  categories,
-  activeCategoryId,
-  onCategoryPick,
-  shop,
-  query,
-  onQueryChange,
-  searchState,
-  onRetry,
-}: HeaderProps) {
-  const [cartOpen, setCartOpen] = useState(false);
+export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps) {
+  const state = useCatalog();
+  const catalog = state.status === "success" || state.status === "empty" ? state.data : null;
+  const shop = catalog?.shop;
+  const empty = state.status === "empty";
   const cartCount = useCartStore((state) => countCartItems(state.lines));
   const headerRef = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const path = useLocation({ select: (location) => location.pathname });
 
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-
     const root = document.documentElement;
-    const updateHeight = () => root.style.setProperty('--site-header-height', `${header.offsetHeight}px`);
+    const updateHeight = () => root.style.setProperty("--header-height", `${header.offsetHeight}px`);
     updateHeight();
-
     const observer = new ResizeObserver(updateHeight);
     observer.observe(header);
     return () => {
       observer.disconnect();
-      root.style.removeProperty('--site-header-height');
+      root.style.removeProperty("--header-height");
     };
   }, []);
 
   useEffect(() => {
-    document.title = `${SHOP_PROFILE.name} | 🛒 ${formatCount(cartCount)}`;
-  }, [cartCount]);
+    const title = path === "/" ? "" : document.querySelector("main h1")?.textContent;
+    document.title = [title, SHOP_PROFILE.name, `سبد خرید (${formatCount(cartCount)})`].filter(Boolean).join(" | ");
+  }, [cartCount, path, catalog]);
+
+  useEffect(() => { dialog.current?.close(); }, [path]);
 
   return (
-    <header className="site-header" ref={headerRef}>
-      <article>
-        <section id="news-section">
-          <p id="news">
-            {shop?.notice ?? (
-              <>
-                <span id="highlight">ارسال رایگان </span>
-                با خرید بالای 500 هزارتومان
-              </>
-            )}
-          </p>
-          <i className="ph ph-package"></i>
-        </section>
-      </article>
-      <nav>
-        <section id="nav-section">
-          <div id="site-brand">
-            <img
-              id="logo"
-              src={logo}
-              alt={`لوگوی ${SHOP_PROFILE.name}`}
-            />
-            <section id="site-name">
-              <p id="title">{SHOP_PROFILE.name}</p>
-              <p id="tagline">{shop?.slogan ?? "تازه، نزدیک، به‌صرفه"}</p>
-            </section>
-          </div>
-          <SearchBox
-            query={query}
-            onQueryChange={onQueryChange}
-            state={searchState}
-            onRetry={onRetry}
-          />
-          <div id="user-actions">
+    <>
+      {state.status !== "error" && <div className="announcement" role="region" aria-label="اطلاعیهٔ فروشگاه">
+        {shop?.notice && <><Icon name="truck" />{shop.notice.replace(/^🚚\s*/u, "")}</>}
+      </div>}
+      <header className="site-header" ref={headerRef}>
+        <div className="wrap masthead">
+          <Link className="brand" to="/" onClick={() => onCategoryPick(null)}>
+            <img width="48" height="48" src={logo} alt="" />
+            <span><span className="sr-only">سوپرمارکت </span>ناردونه<small>{shop?.slogan ?? "تازه، نزدیک، به‌صرفه"}</small></span>
+          </Link>
+          <SearchBox />
+          <div className="actions">
             <ThemeToggle />
-            <i className="ph ph-bell"></i>
-            <div id="cart-action">
-              <button
-                id="shopping-cart-button"
-                type="button"
-                aria-label={
-                  cartCount === 0
-                    ? 'مشاهده سبد خرید'
-                    : `سبد خرید، ${formatCount(cartCount)} کالا`
-                }
-                aria-controls="cart-panel"
-                aria-expanded={cartOpen}
-                onClick={() => setCartOpen((open) => !open)}
-              >
-                سبد خرید
-                <span className="cart-icon" aria-hidden="true">
-                  <span
-                    id="cart-count"
-                    className="cart-count"
-                    hidden={cartCount === 0}
-                  >
-                    {formatCount(cartCount)}
-                  </span>
-                  <i className="ph ph-shopping-cart-simple"></i>
-                </span>
-              </button>
-              <CartPanel
-                open={cartOpen}
-                products={products}
-                onCheckout={() => setCartOpen(false)}
-              />
-            </div>
+            <button id="shopping-cart-button" className="button" type="button" aria-haspopup="dialog"
+              aria-controls="cart-panel" aria-label={`سبد خرید، ${formatCount(cartCount)} کالا`}
+              onClick={(event) => {
+                useNotice.setState({ message: "" });
+                event.currentTarget.focus();
+                dialog.current?.showModal();
+              }}>
+              <Icon name="cart" size={22} /><span className="cart-label">سبد خرید</span>
+              {cartCount > 0 && <span className="cart-count">{formatCount(cartCount)}</span>}
+            </button>
           </div>
-        </section>
-      </nav>
-      <CategoryNav
-        categories={categories}
-        activeCategoryId={activeCategoryId}
-        onPick={onCategoryPick}
-        menu={shop?.menu ?? []}
-      />
-    </header>
+        </div>
+        {state.status !== "error" && !empty &&
+          <CategoryNav categories={catalog?.categories ?? []} activeCategoryId={activeCategoryId}
+            onPick={onCategoryPick} menu={shop?.menu ?? []} />}
+        <CartPanel dialog={dialog} />
+      </header>
+    </>
   );
 }

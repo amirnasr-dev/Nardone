@@ -2,8 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { CAROUSEL_PREVIEW_LIMIT, categoryProducts } from "../catalog/carousel-products";
 import { stateForProducts } from "../catalog/product-state";
 import type { Catalog, Category, ProductLoadState } from "../types";
-import CarouselLink from "./CarouselLink";
-import ProductGrid from "./ProductGrid";
+import ProductShelf from "./ProductShelf";
 
 type CategoryShelvesProps = {
   catalog: Catalog | null;
@@ -21,13 +20,8 @@ export default function CategoryShelves({ catalog, categories, state, afterSecti
         const items = categoryProducts(productViews, category.id).slice(0, CAROUSEL_PREVIEW_LIMIT);
         return (
           <Fragment key={category.id}>
-            <section className="category-shelf" id={category.slug}>
-              <h2 className="section-title carousel-title">
-                <span>{category.emoji} {category.name}</span>
-                <CarouselLink carouselId={category.slug} title={category.name} />
-              </h2>
-              <ProductGrid state={stateForProducts(state, items)} />
-            </section>
+            <ProductShelf id={category.slug} title={category.name} carouselId={category.slug}
+              state={stateForProducts(state, items)} />
             {afterSection(index)}
           </Fragment>
         );

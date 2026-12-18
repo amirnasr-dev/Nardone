@@ -1,43 +1,50 @@
 import { Link, useParams } from "@tanstack/react-router";
-import { productPrice } from "../../catalog/product-price";
+import { categoryProducts, CAROUSEL_PREVIEW_LIMIT } from "../../catalog/carousel-products";
 import { useCatalog } from "../../hooks/useCatalog";
-import { formatPrice } from "../../utils/format";
+import { formatCount } from "../../utils/format";
 import AddToCartButton from "../AddToCartButton";
-
-function ProductDetails({ id }: { id: number }) {
-  const state = useCatalog();
-  if (state.status === "loading") {
-    return <p className="loading-state" role="status">در حال بارگذاری محصول...</p>;
-  }
-  if (state.status === "error") {
-    return (
-      <div className="error-state" role="alert">
-        <p>خطا در بارگذاری اطلاعات: {state.message}</p>
-        <button className="buynow-btn" type="button" onClick={state.retry}>تلاش دوباره</button>
-      </div>
-    );
-  }
-
-  const item = state.data.products.find(({ product }) => product.id === id);
-  if (!item) return <h1 className="section-title">محصول پیدا نشد</h1>;
-
-  return (
-    <article className="product-detail">
-      <h1 className="section-title"><span aria-hidden="true">{item.product.emoji ?? "📦"} </span>{item.product.name}</h1>
-      <p>واحد: {item.product.unit ?? "نامشخص"}</p>
-      <p className="price-label">{formatPrice(productPrice(item))}</p>
-      <AddToCartButton item={item} />
-    </article>
-  );
-}
+import { HomeLink, LoadError, Missing } from "../Feedback";
+import ProductArt from "../ProductArt";
+import { Discount, Price } from "../ProductCard";
+import ProductShelf from "../ProductShelf";
 
 export default function ProductPage() {
   const { productId } = useParams({ from: "/product/$productId" });
+  const state = useCatalog();
+  if (state.status === "loading") return <p className="feedback" role="status">در حال دریافت کالا…</p>;
+  if (state.status === "error") return <LoadError retry={state.retry} />;
+
+  const item = state.data.products.find(({ product }) => product.id === Number(productId));
+  if (!item) return <Missing title="کالا پیدا نشد" />;
+
+  const { product, stock } = item;
+  const category = state.data.categories.find(({ id }) => id === product.categoryId);
+  const related = categoryProducts(state.data.products, product.categoryId)
+    .filter((other) => other.product.id !== product.id).slice(0, CAROUSEL_PREVIEW_LIMIT);
 
   return (
     <section className="catalog-page">
-      <Link className="catalog-link" to="/">بازگشت به خانه</Link>
-      <ProductDetails id={Number(productId)} />
+      <HomeLink />
+      <article className="product-detail">
+        <ProductArt id={product.id} fallback={product.emoji} eager />
+        <div>
+          {category && (
+            <Link className="text-link" to="/plp/$carouselId" params={{ carouselId: category.slug }}
+              search={{ sort: "default" }}>{category.name}</Link>
+          )}
+          <h1>{product.name}</h1>
+          <p>{product.unit || "واحد نامشخص"}</p>
+          {stock !== undefined && <p className={stock ? "in-stock" : "error"}>
+            {stock ? `موجود در فروشگاه · ${formatCount(stock)} عدد` : "این کالا فعلاً موجود نیست."}
+          </p>}
+          <div className="detail-price"><Price item={item} /><Discount item={item} /></div>
+          <AddToCartButton item={item} />
+        </div>
+      </article>
+      {category && related.length > 0 && (
+        <ProductShelf key={product.id} id="related" title={`کالاهای دیگر ${category.name}`}
+          carouselId={category.slug} state={{ status: "success", data: related }} />
+      )}
     </section>
   );
 }

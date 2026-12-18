@@ -10,7 +10,6 @@ type ProductCollectionsProps = {
   catalog: Catalog | null;
   state: ProductLoadState;
   categoryId: number | null;
-  onRetry: () => void;
 };
 
 const mobilePromoQuery = "(max-width: 680px)";
@@ -27,17 +26,6 @@ function isMobilePromoLayout() {
 
 export default function ProductCollections(props: ProductCollectionsProps) {
   const mobilePromos = useSyncExternalStore(subscribeToMobilePromos, isMobilePromoLayout);
-
-  if (props.state.status === "error") {
-    return (
-      <div className="error-state" role="alert">
-        <p>خطا در بارگذاری اطلاعات: {props.state.message}</p>
-        <button className="buynow-btn" type="button" onClick={props.onRetry}>
-          تلاش دوباره
-        </button>
-      </div>
-    );
-  }
 
   const catalog = props.catalog;
   const carousels = catalog?.home.carousels ?? [];

@@ -10,8 +10,8 @@ const newestFirst = (products: ProductView[]): ProductView[] =>
   [...products].sort((first, second) => second.product.id - first.product.id);
 
 export const latestProducts = (products: ProductView[], categoryId: number | null): ProductView[] => {
-  const latest = newestFirst(products).slice(0, CAROUSEL_PREVIEW_LIMIT);
-  return categoryId === null ? latest : categoryProducts(latest, categoryId);
+  const matching = categoryId === null ? products : categoryProducts(products, categoryId);
+  return newestFirst(matching).slice(0, CAROUSEL_PREVIEW_LIMIT);
 };
 
 export const configuredCategoryCarousel = (catalog: Catalog, categoryId: number): CarouselConfig | undefined =>

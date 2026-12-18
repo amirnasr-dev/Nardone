@@ -2,6 +2,7 @@ import breakfastImage from "../../image/promo-family-breakfast.jpg";
 import breadImage from "../../image/promo-fresh-bread.jpg";
 import type { Home } from "../types";
 import StoreLink from "./StoreLink";
+import Icon from "./Icon";
 
 const promoImages = new Map([
   ["#dairy", breakfastImage],
@@ -30,15 +31,13 @@ export default function PromoBanners({ promos, id }: PromoBannersProps) {
             <span className="promo-content">
               <span className="promo-text">{promo.text}</span>
               <span className="promo-arrow" aria-hidden="true">
-                <i className="ph ph-arrow-left"></i>
+                <Icon name="left" />
               </span>
             </span>
             <span className="promo-visual" style={{ backgroundColor: promo.color }}>
-              {image ? (
-                <img className="promo-image" src={image} alt="" loading="lazy" decoding="async" />
-              ) : (
-                <span className="promo-emoji" aria-hidden="true">{promo.emoji}</span>
-              )}
+              {image && <img className="promo-image" src={image} alt="" loading="lazy" decoding="async"
+                onError={(event) => { event.currentTarget.hidden = true; }} />}
+              <span className="promo-emoji" aria-hidden="true">{promo.emoji}</span>
             </span>
           </StoreLink>
         );

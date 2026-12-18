@@ -1,75 +1,64 @@
-import { Link } from "@tanstack/react-router";
 import type { Category, Shop } from "../types";
+import { formatPrice } from "../utils/format";
+import { SHOP_PROFILE } from "../shop-profile";
+import Icon from "./Icon";
 import StoreLink from "./StoreLink";
 
-type FooterProps = {
-  shop: Shop | null;
-  categories: Category[];
-};
+export default function Footer({ shop, categories }: { shop: Shop | null; categories: Category[] }) {
+  const help = shop && new Map([
+    ["شیوه ارسال", `هزینهٔ ارسال ${formatPrice(shop.deliveryFee)} است. ارسال برای خرید بالای ${formatPrice(shop.freeDeliveryOver)} رایگان است.`],
+    ["پرسش‌های پرتکرار", "آیا خرید واقعی است؟ خیر. تسویه‌حساب آزمایشی است و پرداختی انجام نمی‌شود."],
+  ]);
 
-export default function Footer({ shop, categories }: FooterProps) {
   return (
-    <footer id="contact">
-      <article id="main-footer">
-        <div className="footer-container">
-          <div className="footer-grid">
-            <div className="footer-col footer-about">
-              <h3>درباره ما</h3>
-              <p className="about-text" id="footer-about-text">
-                {shop?.about}
-              </p>
-              <p className="footer-info" id="footer-address">
-                {shop?.address}
-              </p>
-              <p className="footer-phone" dir="ltr" id="footer-phone">
-                {shop?.phone}
-              </p>
-            </div>
-
-            <div className="footer-col">
-              <h4>دسته‌ها</h4>
-              <ul className="footer-links" id="footer-category-links">
+    <footer id="contact" tabIndex={-1}>
+      <div className="wrap">
+        <div className="footer-grid">
+          <div>
+            <h2>{SHOP_PROFILE.name}</h2>
+            <p>{shop?.about}</p>
+            <p>{SHOP_PROFILE.address}</p>
+            <bdi dir="ltr">{SHOP_PROFILE.phone}</bdi>
+          </div>
+          {categories.length > 0 && (
+            <div>
+              <h2>دسته‌بندی‌ها</h2>
+              <ul>
                 {categories.map((category) => (
-                  <li key={category.id}>
-                    <StoreLink href={`#${category.slug}`}>{category.name}</StoreLink>
-                  </li>
+                  <li key={category.id}><StoreLink href={`#${category.slug}`}>{category.name}</StoreLink></li>
                 ))}
               </ul>
             </div>
-
-            <div className="footer-col">
-              <h4>راهنما</h4>
-              <ul className="footer-links" id="footer-help-links">
-                {shop?.help.map((link) => (
-                  <li key={`${link.href}-${link.label}`}>
-                    <StoreLink href={link.href}>{link.label}</StoreLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="footer-col">
-              <h4>ساعت کاری</h4>
-              <div className="working-hours" id="footer-hours">
-                {shop?.schedule.map((slot) => (
-                  <p key={`${slot.days}-${slot.time}`}>
-                    {slot.days}: {slot.time}
-                  </p>
+          )}
+          {shop && (
+            <>
+              <div>
+                <h2>راهنما</h2>
+                {shop.help.map(({ label, href }) => href && href !== "#"
+                  ? <StoreLink href={href} key={href + label}>{label}</StoreLink>
+                  : <details key={label}>
+                      <summary>{label}<Icon name="down" size={16} /></summary>
+                      <p>{help?.get(label) ?? "اطلاعات این بخش هنوز در فروشگاه درج نشده است."}</p>
+                    </details>
+                )}
+              </div>
+              <div>
+                <h2>ساعت کاری</h2>
+                {shop.schedule.map((slot) => (
+                  <p key={slot.days}>{slot.days}، {slot.time}</p>
                 ))}
               </div>
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <p className="copyright" id="footer-copyright">
-              {shop?.copyright}
-            </p>
-            <Link to="." hash="storefront-top" className="back-to-top" activeOptions={{ includeHash: true }}>
-              بازگشت به بالا ↑
-            </Link>
-          </div>
+            </>
+          )}
         </div>
-      </article>
+        <div className="footer-bottom">
+          <p>{SHOP_PROFILE.copyright}</p>
+          <button type="button" className="text-link" onClick={() => {
+            document.querySelector<HTMLElement>(".brand")?.focus({ preventScroll: true });
+            window.scrollTo({ top: 0 });
+          }}>بازگشت به بالا <Icon name="up" size={18} /></button>
+        </div>
+      </div>
     </footer>
   );
 }
