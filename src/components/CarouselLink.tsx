@@ -12,7 +12,7 @@ export default function CarouselLink({ carouselId, title }: CarouselLinkProps) {
       search={{ sort: "default" }}
       aria-label={`مشاهده همه: ${title}`}
     >
-      مشاهده همه <Icon name="left" size={18} />
+      مشاهده همه <Icon name="next" size={18} />
     </Link>
   );
 }

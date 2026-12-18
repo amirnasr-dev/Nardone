@@ -285,6 +285,7 @@ input::-webkit-search-cancel-button { display: none; }
 .offers h2 { color: var(--primary); }
 .offers h2::before { display: none; }
 .carousel-link, .catalog-sort { margin-inline-start: auto; }
+.carousel-link:hover { text-decoration: none; }
 .shelf-controls { display: flex; gap: 6px; }
 .shelf-controls button { border: 1px solid var(--line); border-radius: 50%; min-width: 38px; min-height: 38px; }
 .products {
