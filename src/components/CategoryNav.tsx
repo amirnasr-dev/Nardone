@@ -51,8 +51,7 @@ export default function CategoryNav({ categories, activeCategoryId, onPick, menu
             {mobile && mobileLinks.map(({ href, label }) => (
               <li className="mobile-menu-link" key={href + label}>
                 <StoreLink href={href}>
-                  <Icon name={href === "#offers" ? "tag" : "phone"} size={18} />
-                  {label}
+                  {href === "#contact" ? <>{label}<Icon name="phone" size={18} /></> : <><Icon name="tag" size={18} />{label}</>}
                 </StoreLink>
               </li>
             ))}
@@ -63,8 +62,8 @@ export default function CategoryNav({ categories, activeCategoryId, onPick, menu
         <StoreLink key={href + label} href={href}
           className={categoryHrefs.has(href) ? "shortcut" : href === "#contact" ? "contact" : undefined}>
           {href === "#offers" && <Icon name="tag" size={18} />}
-          {href === "#contact" && <Icon name="phone" size={17} />}
           {label}
+          {href === "#contact" && <Icon name="phone" size={17} />}
         </StoreLink>
       ))}
     </nav>
