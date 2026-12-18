@@ -481,6 +481,7 @@ footer bdi, footer .text-link { color: var(--gold); }
   .shelf-controls { display: none; }
 }
 @media (max-width: 760px) {
+  main:has(> .hero) { padding-block-start: 0; }
   .hero { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
   :root { --gutter: 16px; }
   .masthead { grid-template-columns: 1fr auto; gap: 10px; padding-block: 9px 4px; }
