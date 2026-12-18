@@ -586,7 +586,8 @@ footer bdi, footer .text-link { color: var(--gold); }
   .masthead .brand { position: relative; }
   .masthead .brand-word { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   search { position: relative; }
-  search .search-brand { display: block; position: absolute; inset-inline-start: 44px; color: var(--primary); font: 850 1.15rem/1.4 IRANYekanX, Vazirmatn, Tahoma, sans-serif; pointer-events: none; }
+  search .search-brand { display: block; position: absolute; inset-inline-start: 48px; color: var(--muted); font: 400 .94rem/1.4 Vazirmatn, Tahoma, sans-serif; pointer-events: none; }
+  search .search-brand strong { color: var(--primary); font: 850 1.15rem/1.4 IRANYekanX, Vazirmatn, Tahoma, sans-serif; }
   search:focus-within .search-brand, search:has(input:not(:placeholder-shown)) .search-brand { display: none; }
   search:not(:focus-within) input::placeholder { color: transparent; }
   main:has(> .hero) { padding-block-start: 0; }
