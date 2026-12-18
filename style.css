@@ -587,9 +587,9 @@ footer bdi, footer .text-link { color: var(--gold); }
   .masthead .brand-word { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   search { position: relative; }
   search .search-brand { display: block; position: absolute; inset-inline-start: 48px; color: var(--muted); font: 400 .94rem/1.4 Vazirmatn, Tahoma, sans-serif; pointer-events: none; }
-  search .search-brand strong { color: var(--primary); font: 850 1.15rem/1.4 IRANYekanX, Vazirmatn, Tahoma, sans-serif; }
+  search .search-brand strong { color: var(--primary); font: 850 1rem/1.4 IRANYekanX, Vazirmatn, Tahoma, sans-serif; }
   search:focus-within .search-brand, search:has(input:not(:placeholder-shown)) .search-brand { display: none; }
-  search:not(:focus-within) input::placeholder { color: transparent; }
+  search input::placeholder { color: transparent; }
   main:has(> .hero) { padding-block-start: 0; }
   .hero { margin-inline: calc(var(--gutter) * -1); border-radius: 0; min-height: clamp(320px, 85vw, 420px); align-items: flex-end; }
   .hero::after { background: linear-gradient(0deg, rgb(20 23 13 / 97%) 0%, rgb(20 23 13 / 83%) 25%, rgb(20 23 13 / 30%) 55%, transparent 76%); }
