@@ -4,6 +4,7 @@ import { HomeCategoryContext } from "../hooks/home-category";
 import { CatalogContext, useCatalog, useLoadCatalog } from "../hooks/useCatalog";
 import { useThemeStore } from "../hooks/useThemeStore";
 import Footer from "./Footer";
+import BrandIntro from "./BrandIntro";
 import Header from "./Header";
 import { Notice } from "./Notice";
 
@@ -45,6 +46,7 @@ export default function Layout() {
 
   return (
     <CatalogContext value={state}>
+      <BrandIntro loading={state.status === "loading"} />
       <StorefrontLayout />
     </CatalogContext>
   );
