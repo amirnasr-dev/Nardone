@@ -10,7 +10,7 @@ export default function BrandIntro({ loading }: BrandIntroProps) {
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMinimumElapsed(true), 450);
+    const timer = window.setTimeout(() => setMinimumElapsed(true), 1100);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -33,3 +33,4 @@ export default function BrandIntro({ loading }: BrandIntroProps) {
     </div>
   );
 }
+

@@ -25,8 +25,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 112px;
-  height: 112px;
+  width: 88px;
+  height: 88px;
 }
 
 .intro-loader img {
@@ -42,7 +42,7 @@
   border-top-color: #e5b85c;
   border-right-color: #e5b85c;
   border-radius: 50%;
-  animation: intro-spin 900ms linear infinite;
+  animation: intro-spin 1100ms linear infinite;
 }
 
 @keyframes intro-spin {
