@@ -56,6 +56,9 @@ export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps
       </div>}
       <header className="site-header" ref={headerRef}>
         <div className="wrap masthead">
+          {state.status !== "error" && !empty &&
+            <CategoryNav mobile categories={catalog?.categories ?? []} activeCategoryId={activeCategoryId}
+              onPick={onCategoryPick} menu={shop?.menu ?? []} />}
           <Link className="brand" to="/" onClick={() => onCategoryPick(null)}>
             <img width="48" height="48" src={logo} alt="" />
             <span><span className="sr-only">سوپرمارکت </span>ناردونه<small>{shop?.slogan ?? "تازه، نزدیک، به‌صرفه"}</small></span>

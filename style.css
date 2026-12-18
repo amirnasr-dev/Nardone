@@ -182,6 +182,7 @@ body:has(main :focus-visible) .notice { inset-block: 8px auto; }
 .nav-row details { position: relative; }
 .nav-row summary { font-weight: 750; min-height: 44px; }
 .nav-row summary::after { content: ""; height: 20px; width: 1px; background: var(--line); margin-inline-start: 14px; }
+.mobile-nav { display: none; }
 .popup {
   position: absolute;
   z-index: var(--popup-layer);
@@ -494,15 +495,22 @@ footer bdi, footer .text-link { color: var(--gold); }
   .hero { margin-inline: calc(var(--gutter) * -1); border-radius: 0; min-height: clamp(320px, 85vw, 420px); align-items: flex-end; }
   .hero::after { background: linear-gradient(0deg, rgb(20 23 13 / 97%) 0%, rgb(20 23 13 / 83%) 25%, rgb(20 23 13 / 30%) 55%, transparent 76%); }
   :root { --gutter: 16px; }
-  .masthead { grid-template-columns: 1fr auto; gap: 10px; padding-block: 9px 4px; }
-  search { grid-area: 2 / 1 / 3 / 3; width: 100%; }
+  .masthead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding-block: 9px 10px; }
+  .masthead .brand { grid-area: 1 / 2; justify-self: start; }
+  .masthead .actions { grid-area: 1 / 3; }
+  search { grid-area: 2 / 1 / 3 / 4; width: 100%; }
   search input { height: 44px; }
-  .nav-row .shortcut { display: none; }
-  .nav-row { justify-content: space-between; gap: 8px; font-size: .85rem; min-height: 44px; }
-  .nav-row .contact { margin: 0; }
-  .nav-row summary::after { display: none; }
+  .nav-row { display: none; }
+  .mobile-nav { display: block; grid-area: 1 / 1; position: relative; z-index: 1; }
+  .mobile-nav details { position: relative; }
+  .mobile-nav summary { justify-content: center; width: 44px; height: 44px; color: var(--ink); border-radius: var(--small-radius); }
+  .mobile-nav summary:hover, .mobile-nav details[open] > summary { background: var(--quiet); }
+  .mobile-nav .dropdown-menu { font-size: .9rem; }
+  .dropdown-menu li:not(.mobile-menu-link) + .mobile-menu-link { border-top: 1px solid var(--line); }
+  .mobile-menu-link a { justify-content: flex-start; gap: 10px; }
   .actions { gap: 8px; }
-  .actions .button { padding-inline: 12px; }
+  .actions .button { min-width: 44px; padding-inline: 10px; }
+  .cart-label { display: none; }
   .brand { font-size: 1.35rem; gap: 4px; }
   .brand img { width: 40px; height: 40px; }
   .brand small { display: none; }
