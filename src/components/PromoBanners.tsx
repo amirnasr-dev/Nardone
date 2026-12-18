@@ -1,12 +1,14 @@
-import breakfastImage from "../../image/promo-family-breakfast.jpg";
-import breadImage from "../../image/promo-fresh-bread.jpg";
+import breakfastImage from "../../image/promo-breakfast-basket.webp";
+import breadImage from "../../image/promo-bread-basket.webp";
+import breakfastWideImage from "../../image/promo-breakfast-wide.webp";
+import breadWideImage from "../../image/promo-bread-wide.webp";
 import type { Home } from "../types";
 import StoreLink from "./StoreLink";
 import Icon from "./Icon";
 
-const promoImages = new Map([
-  ["#dairy", breakfastImage],
-  ["#bakery", breadImage],
+const featuredPromos = new Map([
+  ["#dairy", { image: breakfastImage, wideImage: breakfastWideImage, variant: "breakfast", action: "مشاهده محصولات" }],
+  ["#bakery", { image: breadImage, wideImage: breadWideImage, variant: "bread", action: "مشاهده نان‌ها" }],
 ]);
 
 type PromoBannersProps = {
@@ -20,23 +22,29 @@ export default function PromoBanners({ promos, id }: PromoBannersProps) {
   return (
     <article className="feature-container" id={id}>
       {promos.map((promo) => {
-        const image = promoImages.get(promo.href);
+        const featured = featuredPromos.get(promo.href);
 
         return (
           <StoreLink
-            className="promo-card"
+            className={featured ? `promo-card promo-featured promo-${featured.variant}` : "promo-card"}
             href={promo.href}
             key={`${promo.href}-${promo.text}-${promo.emoji}-${promo.color}`}
           >
             <span className="promo-content">
               <span className="promo-text">{promo.text}</span>
-              <span className="promo-arrow" aria-hidden="true">
-                <Icon name="left" />
+              <span className="promo-arrow">
+                {featured?.action}
+                <Icon name="left" size={featured ? 18 : 20} />
               </span>
             </span>
-            <span className="promo-visual" style={{ backgroundColor: promo.color }}>
-              {image && <img className="promo-image" src={image} alt="" loading="lazy" decoding="async"
-                onError={(event) => { event.currentTarget.hidden = true; }} />}
+            <span className="promo-visual" style={featured ? undefined : { backgroundColor: promo.color }}>
+              {featured && (
+                <picture>
+                  <source media="(min-width: 761px)" srcSet={featured.wideImage} />
+                  <img className="promo-image" src={featured.image} alt="" loading="lazy" decoding="async"
+                    onError={(event) => { event.currentTarget.hidden = true; }} />
+                </picture>
+              )}
               <span className="promo-emoji" aria-hidden="true">{promo.emoji}</span>
             </span>
           </StoreLink>
