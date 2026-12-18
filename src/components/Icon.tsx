@@ -46,5 +46,6 @@ const icons = {
 
 export default function Icon({ name, size = 20 }: { name: keyof typeof icons; size?: number }) {
   const PhosphorIcon = icons[name];
-  return <PhosphorIcon aria-hidden="true" color="currentColor" size={size} weight="regular" />;
+  return <PhosphorIcon aria-hidden="true" color="currentColor" size={size} weight="fill" />;
 }
+
