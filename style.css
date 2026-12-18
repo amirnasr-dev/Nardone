@@ -467,6 +467,9 @@ footer bdi, footer .text-link { color: var(--gold); }
   .hero-copy { width: 49%; padding-block: 26px; }
   .category .art { padding: 10px; }
 }
+@media (max-width: 760px), (pointer: coarse) and (max-height: 520px) {
+  .shelf-controls { display: none; }
+}
 @media (max-width: 760px) {
   :root { --gutter: 16px; }
   .masthead { grid-template-columns: 1fr auto; gap: 10px; padding-block: 9px 4px; }
@@ -513,8 +516,6 @@ footer bdi, footer .text-link { color: var(--gold); }
   .add-compact { min-width: 40px; min-height: 42px; }
   .card-bottom { margin-top: 6px; }
   .shelf .section-header { gap: 6px; }
-  .shelf-controls { gap: 4px; }
-  .shelf-controls button { min-width: 34px; min-height: 34px; }
   .carousel-link { font-size: .83rem; gap: 2px; }
   .catalog-sort { width: 100%; }
   .catalog-sort a { padding-inline: 12px; }
