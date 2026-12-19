@@ -776,3 +776,27 @@ footer bdi, footer .text-link { color: var(--gold); }
 .shelf-track .shelf-next {
   left: 4px;
 }
+
+@media (min-width: 761px) {
+  .shelf-track:has(.shelf-controls) {
+    padding-inline: 46px;
+  }
+
+  .shelf-track .shelf-previous {
+    right: 0;
+  }
+
+  .shelf-track .shelf-next {
+    left: 0;
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) and (max-height: 520px) {
+  .shelf-track .shelf-controls {
+    display: none;
+  }
+
+  .shelf .products:not(.skeleton) {
+    grid-auto-columns: calc((100% - var(--space) * 2) / 2.25);
+  }
+}
