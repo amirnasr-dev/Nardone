@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from "react";
 import { configuredCategoryCarousel } from "../catalog/carousel-products";
 import type { Catalog, ProductLoadState } from "../types";
 import CategoryShelves from "./CategoryShelves";
@@ -12,29 +11,14 @@ type ProductCollectionsProps = {
   categoryId: number | null;
 };
 
-const mobilePromoQuery = "(max-width: 680px)";
-
-function subscribeToMobilePromos(onChange: () => void) {
-  const media = window.matchMedia(mobilePromoQuery);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-function isMobilePromoLayout() {
-  return window.matchMedia(mobilePromoQuery).matches;
-}
-
 export default function ProductCollections(props: ProductCollectionsProps) {
-  const mobilePromos = useSyncExternalStore(subscribeToMobilePromos, isMobilePromoLayout);
-
   const catalog = props.catalog;
   const carousels = catalog?.home.carousels ?? [];
   const offerCarousels = carousels.filter(({ source }) => source === "offers");
   const otherCarousels = carousels.filter(({ source }) => source !== "offers");
   const categories = catalog?.categories.filter(({ id }) => !configuredCategoryCarousel(catalog, id)) ?? [];
   const sectionCount = categories.length + otherCarousels.length;
-  // Leave the final two product sections below the desktop promo group.
-  const desktopPromoIndex = Math.max(-1, sectionCount - 3);
+  const fallbackPromoIndex = Math.max(-1, sectionCount - 3);
 
   const bakery = catalog?.categories.find(({ slug }) => slug === "bakery");
   const bakeryShelfIndex = categories.findIndex(({ slug }) => slug === "bakery");
@@ -48,13 +32,13 @@ export default function ProductCollections(props: ProductCollectionsProps) {
   const promos = catalog?.home.promos ?? [];
   const bakeryPromos = promos.filter(({ href }) => href === "#bakery");
   const otherPromos = promos.filter(({ href }) => href !== "#bakery");
-  const splitPromos = mobilePromos && bakeryIndex >= 0 && bakeryIndex < sectionCount - 1
+  const splitPromos = bakeryIndex >= 0 && bakeryIndex < sectionCount - 1
     && bakeryPromos.length > 0 && otherPromos.length > 0;
   const secondPromoIndex = Math.min(bakeryIndex + 3, sectionCount - 1);
 
   function renderPromosAfter(sectionIndex: number) {
     if (!splitPromos) {
-      return sectionIndex === desktopPromoIndex ? <PromoBanners promos={promos} id="promos" /> : null;
+      return sectionIndex === fallbackPromoIndex ? <PromoBanners promos={promos} id="promos" /> : null;
     }
     if (sectionIndex === bakeryIndex) return <PromoBanners promos={bakeryPromos} id="promos" />;
     return sectionIndex === secondPromoIndex ? <PromoBanners promos={otherPromos} /> : null;
