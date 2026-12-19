@@ -800,3 +800,26 @@ footer bdi, footer .text-link { color: var(--gold); }
     grid-auto-columns: calc((100% - var(--space) * 2) / 2.25);
   }
 }
+
+@media (max-width: 680px) {
+  .catalog-page > .section-header {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .catalog-page > .section-header > span {
+    white-space: nowrap;
+  }
+
+  .catalog-page .catalog-sort {
+    width: auto;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    gap: 2px;
+  }
+
+  .catalog-page .catalog-sort a {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
