@@ -3,6 +3,9 @@ import breadImage from "../../image/promo-bread-basket.webp";
 import breakfastWideImage from "../../image/promo-breakfast-wide.webp";
 import breadWideImage from "../../image/promo-bread-wide.webp";
 import type { Home } from "../types";
+import type { Catalog } from "../types";
+import { configuredCategoryCarousel } from "../catalog/carousel-products";
+import { Link } from "@tanstack/react-router";
 import StoreLink from "./StoreLink";
 import Icon from "./Icon";
 
@@ -13,23 +16,24 @@ const featuredPromos = new Map([
 
 type PromoBannersProps = {
   promos: Home["promos"];
+  catalog: Catalog | null;
   id?: string;
 };
 
-export default function PromoBanners({ promos, id }: PromoBannersProps) {
+export default function PromoBanners({ promos, catalog, id }: PromoBannersProps) {
   if (promos.length === 0) return null;
 
   return (
     <article className="feature-container" id={id}>
       {promos.map((promo) => {
         const featured = featuredPromos.get(promo.href);
-
-        return (
-          <StoreLink
-            className={featured ? `promo-card promo-featured promo-${featured.variant}` : "promo-card"}
-            href={promo.href}
-            key={`${promo.href}-${promo.text}-${promo.emoji}-${promo.color}`}
-          >
+        const category = catalog?.categories.find(({ slug }) => `#${slug}` === promo.href);
+        const carouselId = category && catalog
+          ? configuredCategoryCarousel(catalog, category.id)?.id ?? category.slug
+          : undefined;
+        const className = featured ? `promo-card promo-featured promo-${featured.variant}` : "promo-card";
+        const content = (
+          <>
             <span className="promo-content">
               <span className="promo-text">{promo.text}</span>
               <span className="promo-arrow">
@@ -47,6 +51,26 @@ export default function PromoBanners({ promos, id }: PromoBannersProps) {
               )}
               <span className="promo-emoji" aria-hidden="true">{promo.emoji}</span>
             </span>
+          </>
+        );
+        const key = `${promo.href}-${promo.text}-${promo.emoji}-${promo.color}`;
+
+        if (carouselId) {
+          return (
+            <Link key={key} className={className} to="/plp/$carouselId"
+              params={{ carouselId }} search={{ sort: "default" }}>
+              {content}
+            </Link>
+          );
+        }
+
+        return (
+          <StoreLink
+            className={className}
+            href={promo.href}
+            key={key}
+          >
+            {content}
           </StoreLink>
         );
       })}

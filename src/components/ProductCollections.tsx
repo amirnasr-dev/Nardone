@@ -38,10 +38,10 @@ export default function ProductCollections(props: ProductCollectionsProps) {
 
   function renderPromosAfter(sectionIndex: number) {
     if (!splitPromos) {
-      return sectionIndex === fallbackPromoIndex ? <PromoBanners promos={promos} id="promos" /> : null;
+      return sectionIndex === fallbackPromoIndex ? <PromoBanners catalog={catalog} promos={promos} id="promos" /> : null;
     }
-    if (sectionIndex === bakeryIndex) return <PromoBanners promos={bakeryPromos} id="promos" />;
-    return sectionIndex === secondPromoIndex ? <PromoBanners promos={otherPromos} /> : null;
+    if (sectionIndex === bakeryIndex) return <PromoBanners catalog={catalog} promos={bakeryPromos} id="promos" />;
+    return sectionIndex === secondPromoIndex ? <PromoBanners catalog={catalog} promos={otherPromos} /> : null;
   }
 
   return (
@@ -72,3 +72,4 @@ export default function ProductCollections(props: ProductCollectionsProps) {
     </>
   );
 }
+
