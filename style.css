@@ -747,3 +747,32 @@ footer bdi, footer .text-link { color: var(--gold); }
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
   .category:hover .art, button:enabled:active, .button:active { transform: none; }
 }
+
+.shelf-track {
+  position: relative;
+}
+
+.shelf-track .shelf-controls {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.shelf-track .shelf-controls button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+  z-index: 1;
+}
+
+.shelf-track .shelf-previous {
+  right: 4px;
+}
+
+.shelf-track .shelf-next {
+  left: 4px;
+}

@@ -47,16 +47,18 @@ export default function ProductShelf({ id, title, carouselId, state, offers }: S
       <div className="section-header">
         <h2>{offers && <Icon name="tag" size={24} />}{title}</h2>
         <CarouselLink carouselId={carouselId} title={title} />
+      </div>
+      <div className="shelf-track">
+        <ProductGrid state={state} listRef={list} />
         {(before || after) && (
           <div className="shelf-controls">
-            <button type="button" className="icon-button" disabled={!before} aria-label={`قبلی در ${title}`}
+            <button type="button" className="icon-button shelf-previous" disabled={!before} aria-label={`قبلی در ${title}`}
               onClick={() => move(1)}><Icon name="prev" /></button>
-            <button type="button" className="icon-button" disabled={!after} aria-label={`بعدی در ${title}`}
+            <button type="button" className="icon-button shelf-next" disabled={!after} aria-label={`بعدی در ${title}`}
               onClick={() => move(-1)}><Icon name="next" /></button>
           </div>
         )}
       </div>
-      <ProductGrid state={state} listRef={list} />
     </section>
   );
 }
