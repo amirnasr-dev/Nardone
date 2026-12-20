@@ -8,7 +8,6 @@ const root = document.getElementById('root')
 if (root) {
   const applyTheme = (theme: ReturnType<typeof useThemeStore.getState>['theme']) => {
     document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'only light'
   }
 
   applyTheme(useThemeStore.getState().theme)

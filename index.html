@@ -3,7 +3,18 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="only light">
+    <meta name="color-scheme" content="light dark">
+    <style>
+      :root {
+        color-scheme: light;
+        color-scheme: only light;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        color-scheme: only dark;
+      }
+    </style>
     <title>سوپرمارکت ناردونه</title>
     <link rel="icon" href="./image/pomegranate-logo-02.svg">
     <meta name="author" content="Amirhossein Nasr">
