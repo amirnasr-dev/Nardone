@@ -62,7 +62,7 @@
   padding: 11px 24px;
   min-height: 48px;
   font-size: 1.034rem;
-  gap: 18px;
+  gap: 6px;
   position: relative;
   top: 6px;
 }
@@ -104,7 +104,7 @@
   .hero.daily-hero .button {
     padding: 9px 16px;
     font-size: .968rem;
-    gap: 11px;
+    gap: 6px;
   }
 
 }
@@ -262,7 +262,7 @@
     padding: 10px 22px;
     min-height: 44px;
     font-size: .94rem;
-    gap: 16px;
+    gap: 6px;
   }
   .hero.daily-hero .button svg { width: 20px; height: 20px; }
 }
