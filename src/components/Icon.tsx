@@ -5,10 +5,10 @@ import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
 import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
 import { SquaresFourIcon } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
-import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
-import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { MinusIcon } from "@phosphor-icons/react/dist/csr/Minus";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
@@ -30,12 +30,12 @@ const icons = {
   sun: SunIcon,
   grid: SquaresFourIcon,
   menu: ListIcon,
-  left: ArrowLeftIcon,
-  right: ArrowRightIcon,
-  up: ArrowUpIcon,
-  down: ArrowDownIcon,
-  next: ArrowLeftIcon,
-  prev: ArrowRightIcon,
+  left: CaretLeftIcon,
+  right: CaretRightIcon,
+  up: CaretUpIcon,
+  down: CaretDownIcon,
+  next: CaretLeftIcon,
+  prev: CaretRightIcon,
   plus: PlusIcon,
   minus: MinusIcon,
   remove: TrashIcon,
