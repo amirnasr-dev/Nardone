@@ -57,11 +57,10 @@ const slideInterval = 6000;
 
 export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   const [active, setActive] = useState(0);
-  const [fadeContent, setFadeContent] = useState(false);
   const track = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [hovering, setHovering] = useState(false);
-  const programmaticIndex = useRef<number | null>(null);
+  const [keyboardFocused, setKeyboardFocused] = useState(false);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const lastInteraction = useRef(0);
@@ -72,14 +71,14 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function update() {
-      if (motion.matches) setPaused(true);
+      setReducedMotion(motion.matches);
     }
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
-    if (slideCount < 2 || paused || hovering) return;
+    if (slideCount < 2 || reducedMotion || hovering || keyboardFocused) return;
     let timer: number;
 
     function advance() {
@@ -91,15 +90,12 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
         return;
       }
       const next = (active + 1) % slideCount;
-      programmaticIndex.current = next;
-      setFadeContent(false);
-      element.scrollTo({ left: -next * element.clientWidth, behavior: "instant" });
-      setActive(next);
+      element.scrollTo({ left: -next * element.clientWidth, behavior: "smooth" });
     }
 
     timer = window.setTimeout(advance, slideInterval);
     return () => window.clearTimeout(timer);
-  }, [active, slideCount, paused, hovering]);
+  }, [active, slideCount, reducedMotion, hovering, keyboardFocused]);
 
   function currentIndex(element: HTMLDivElement) {
     return Math.max(0, Math.min(visibleSlides.length - 1,
@@ -110,10 +106,7 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
     const element = track.current;
     if (!element) return;
     lastInteraction.current = Date.now();
-    programmaticIndex.current = index;
-    setFadeContent(true);
-    element.scrollTo({ left: -index * element.clientWidth, behavior: "instant" });
-    setActive(index);
+    element.scrollTo({ left: -index * element.clientWidth, behavior: reducedMotion ? "instant" : "smooth" });
   }
 
   function finishDrag() {
@@ -132,36 +125,26 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
       onPointerEnter={event => { if (event.pointerType === "mouse") setHovering(true); }}
       onPointerLeave={() => setHovering(false)}
       onFocus={event => {
-        if (event.target.matches(":focus-visible") && !event.target.closest(".hero-rotation")) setPaused(true);
+        if (event.target.matches(":focus-visible")) setKeyboardFocused(true);
+      }}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardFocused(false);
       }}>
       <h1 className="sr-only">سوپرمارکت ناردونه</h1>
       <div className="daily-hero-viewport">
-      {catalog && <button type="button" className="hero-rotation"
-        aria-label={paused ? "شروع نمایش خودکار تصاویر" : "توقف نمایش خودکار تصاویر"}
-        onClick={() => setPaused(!paused)}>
-        <Icon name={paused ? "play" : "pause"} size={19} />
-      </button>}
       <div className="daily-hero-track" ref={track} dir="rtl"
         tabIndex={catalog ? 0 : -1} role="group" aria-label="تصاویر ویترین، جابه‌جایی با کلیدهای چپ و راست"
         onKeyDown={event => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
-          setPaused(true);
+          setKeyboardFocused(true);
           select((active + (event.key === "ArrowLeft" ? 1 : -1) + slideCount) % slideCount);
         }}
         onScroll={event => {
           lastInteraction.current = Date.now();
-          const index = currentIndex(event.currentTarget);
-          if (programmaticIndex.current === index) {
-            programmaticIndex.current = null;
-          } else if (index !== active) {
-            programmaticIndex.current = null;
-            setFadeContent(true);
-          }
-          setActive(index);
+          setActive(currentIndex(event.currentTarget));
         }}
         onPointerDown={event => {
-          programmaticIndex.current = null;
           lastInteraction.current = Date.now();
           pointerDown.current = true;
           suppressClick.current = false;
@@ -203,7 +186,7 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
             </div>
         ))}
       </div>
-      <div className={`hero daily-hero daily-hero-overlay${fadeContent ? " is-fading" : ""}`}>
+      <div className="hero daily-hero daily-hero-overlay">
         <div className="daily-hero-shade" style={{ backgroundColor: visibleSlides[active]?.tone ?? slides[0].tone }} />
         {visibleSlides.map((slide, index) => {
           const category = catalog?.categories.find(({ slug }) => slug === slide.category);

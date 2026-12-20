@@ -117,22 +117,7 @@
   min-width: 0;
 }
 
-.hero-rotation {
-  position: absolute;
-  top: 14px;
-  inset-inline-end: 14px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  background: rgb(26 15 10 / 70%);
-  color: white;
-  border: 1px solid rgb(255 255 255 / 55%);
-  border-radius: 50%;
-}
-
-.hero-rotation:focus-visible, .daily-hero-track:focus-visible {
+.daily-hero-track:focus-visible {
   outline: 3px solid white;
   outline-offset: -5px;
 }
@@ -160,11 +145,11 @@
   visibility: visible;
 }
 
-.daily-hero-overlay.is-fading .daily-hero-content-layer {
+.daily-hero-overlay .daily-hero-content-layer {
   transition: opacity 140ms ease, visibility 0s linear 140ms;
 }
 
-.daily-hero-overlay.is-fading .daily-hero-content-layer.is-active {
+.daily-hero-overlay .daily-hero-content-layer.is-active {
   transition: opacity 180ms ease 140ms, visibility 0s linear 140ms;
 }
 
@@ -238,8 +223,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .daily-hero-overlay.is-fading .daily-hero-content-layer,
-  .daily-hero-overlay.is-fading .daily-hero-content-layer.is-active {
+  .daily-hero-overlay .daily-hero-content-layer,
+  .daily-hero-overlay .daily-hero-content-layer.is-active {
     transition: none;
   }
 }
