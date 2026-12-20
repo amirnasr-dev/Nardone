@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { countCartItems, summarizeCart } from "../cart/cart";
 import { useCartStore } from "../hooks/useCartStore";
@@ -5,7 +6,6 @@ import { useCatalog } from "../hooks/useCatalog";
 import { formatCount, formatPrice } from "../utils/format";
 import { LoadError } from "./Feedback";
 import Icon from "./Icon";
-import { Link } from "@tanstack/react-router";
 import ProductArt from "./ProductArt";
 
 export default function CartSummary({ editable = false, children }: { editable?: boolean; children?: ReactNode }) {

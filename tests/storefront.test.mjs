@@ -19,6 +19,8 @@ test("milk does not match the pastry category, and whole category names still wo
   assert.deepEqual(filterProductsByQuery(state, "شير", categories).data, [milk]);
   assert.deepEqual(filterProductsByQuery(state, "شیرینی", categories).data, [bread]);
   assert.deepEqual(filterProductsByQuery(state, "نان و شیرینی", categories).data, [bread]);
+  assert.deepEqual(filterProductsByQuery(state, "لبن", [{ id: 2, name: "لبنیات" }]).data, [milk]);
+  assert.equal(filterProductsByQuery(state, "بی‌نتیجه", categories).status, "empty");
 });
 
 test("shelf price, cheapest-first order, line amounts and total use the same discount", () => {

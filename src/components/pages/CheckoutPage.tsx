@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useRef, useState, type SyntheticEvent } from "react";
-import { checkoutErrors, checkoutFields, type CheckoutField, type CheckoutValues } from "../../cart/checkout";
+import { useState, type ChangeEvent, type SyntheticEvent } from "react";
+import { checkoutErrors, checkoutFields, type CheckoutValues } from "../../cart/checkout";
 import { useCartStore } from "../../hooks/useCartStore";
 import { summarizeCart } from "../../cart/cart";
 import { useCatalog } from "../../hooks/useCatalog";
@@ -12,7 +12,6 @@ import Icon from "../Icon";
 export default function CheckoutPage() {
   const [values, setValues] = useState<CheckoutValues>({ name: "", mobile: "", address: "" });
   const [submitted, setSubmitted] = useState(false);
-  const fields = useRef<Partial<Record<CheckoutField, HTMLInputElement | null>>>({});
   const clear = useCartStore((state) => state.clear);
   const catalog = useCatalog();
   const hasItems = useCartStore((state) => state.lines.length > 0);
@@ -26,7 +25,7 @@ export default function CheckoutPage() {
     setSubmitted(true);
     const firstInvalid = checkoutFields.find(({ key }) => errors[key]);
     if (firstInvalid) {
-      fields.current[firstInvalid.key]?.focus();
+      event.currentTarget.querySelector<HTMLElement>(`#checkout-${firstInvalid.key}`)?.focus();
       return;
     }
 
@@ -47,17 +46,20 @@ export default function CheckoutPage() {
             {checkoutFields.map(({ key, label, type, autoComplete }) => {
               const id = `checkout-${key}`;
               const error = submitted ? errors[key] : "";
+              const control = {
+                id, name: key, autoComplete, required: true, value: values[key],
+                onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+                  setValues({ ...values, [key]: event.currentTarget.value }),
+                "aria-invalid": Boolean(error),
+                "aria-describedby": error ? `${id}-error` : undefined,
+              };
               return (
                 <div className="checkout-field" key={key}>
                   <label htmlFor={id}>{label}</label>
-                  <input id={id} name={key} type={type} autoComplete={autoComplete} required
-                    dir={type === "tel" ? "ltr" : "auto"}
-                    placeholder={type === "tel" ? "09•• ••• ••••" : undefined}
-                    value={values[key]}
-                    ref={(element) => { fields.current[key] = element; }}
-                    onChange={(event) => setValues({ ...values, [key]: event.currentTarget.value })}
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? `${id}-error` : undefined} />
+                  {key === "address"
+                    ? <textarea {...control} rows={3} dir="auto" />
+                    : <input {...control} type={type} dir={type === "tel" ? "ltr" : "auto"}
+                        placeholder={type === "tel" ? "09•• ••• ••••" : undefined} />}
                   {error && <p className="error" role="alert" id={`${id}-error`}>{error}</p>}
                 </div>
               );

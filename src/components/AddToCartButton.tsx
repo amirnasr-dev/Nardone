@@ -1,9 +1,9 @@
+import { useRef } from "react";
 import { useCartStore } from "../hooks/useCartStore";
 import type { ProductView } from "../types";
 import { formatCount } from "../utils/format";
 import { notify } from "../utils/notify";
 import Icon from "./Icon";
-import { useRef } from "react";
 
 export default function AddToCartButton({ item, compact = false }: { item: ProductView; compact?: boolean }) {
   const add = useCartStore((state) => state.add);

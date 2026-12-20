@@ -30,5 +30,10 @@ export function filterProductsByQuery(
     return matchingCategories.has(product.categoryId) || normalize(searchable.join(" ")).includes(term);
   });
 
-  return stateForProducts(state, products);
+  if (products.length) return stateForProducts(state, products);
+
+  const partialCategories = new Set(categories
+    .filter(({ name }) => normalize(name).includes(term))
+    .map(({ id }) => id));
+  return stateForProducts(state, state.data.filter(({ product }) => partialCategories.has(product.categoryId)));
 }
