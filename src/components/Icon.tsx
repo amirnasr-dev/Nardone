@@ -8,9 +8,7 @@ import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
-import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { MinusIcon } from "@phosphor-icons/react/dist/csr/Minus";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
@@ -35,9 +33,9 @@ const icons = {
   left: ArrowLeftIcon,
   right: ArrowRightIcon,
   up: ArrowUpIcon,
-  down: CaretDownIcon,
-  next: CaretLeftIcon,
-  prev: CaretRightIcon,
+  down: ArrowDownIcon,
+  next: ArrowLeftIcon,
+  prev: ArrowRightIcon,
   plus: PlusIcon,
   minus: MinusIcon,
   remove: TrashIcon,
