@@ -50,6 +50,3 @@ export default function Icon({ name, size = 20 }: { name: keyof typeof icons; si
   const PhosphorIcon = icons[name];
   return <PhosphorIcon aria-hidden="true" color="currentColor" size={size} weight="regular" />;
 }
-
-
-

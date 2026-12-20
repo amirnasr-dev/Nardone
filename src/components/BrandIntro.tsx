@@ -37,4 +37,3 @@ export default function BrandIntro({ loading }: BrandIntroProps) {
     </div>
   );
 }
-

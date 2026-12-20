@@ -16,7 +16,7 @@
 
 | Store | Defined in | State and actions | Who updates it | Persistence |
 |---|---|---|---|---|
-| Theme | `src/hooks/useThemeStore.ts` | `theme` is `light` or `dark` (defaults to light); `toggle()` switches between them. | `ThemeToggle` calls `toggle()`; the layout selects `theme` and applies it to the wrapper's `data-theme`. | Zustand `persist` uses `localStorage` with the key `semver-theme`. |
+| Theme | `src/hooks/useThemeStore.ts` | `theme` is `light` or `dark` (defaults to light). | `ThemeToggle` calls `toggle()`. The subscription in `main.tsx` sets `data-theme` on the document root. | Zustand `persist` uses `localStorage` with the key `semver-theme`. |
 | Cart | `src/hooks/useCartStore.ts` | `lines`, `add`, `decrease`, `remove`, `clear` | `AddToCartButton` and `CartSummary` adjust quantities. A valid demo checkout clears the cart. | `src/storage/cart-storage.ts` loads and saves the `cart` key. |
 | Feedback | `src/utils/notify.ts` | `message`, `sequence` | `notify` publishes a message. `Notice` announces and dismisses it. | In memory only. |
 
@@ -30,8 +30,9 @@ All routes share this frame:
 
 ```text
 index.html → src/main.tsx → StrictMode → App → RouterProvider
-└── Layout
-    └── CatalogContext → StorefrontLayout
+└── Layout → CatalogContext
+    ├── BrandIntro
+    └── StorefrontLayout
         ├── Header
         │   ├── SearchBox → Inline results with product links and quantity feedback
         │   ├── ThemeToggle
@@ -39,6 +40,7 @@ index.html → src/main.tsx → StrictMode → App → RouterProvider
         │   └── CategoryNav
         ├── main → HomeCategoryContext → Outlet → Active page
         ├── Footer
+        ├── MobileSearch → SearchBox in a dialog
         └── Notice
 ```
 
@@ -47,7 +49,7 @@ index.html → src/main.tsx → StrictMode → App → RouterProvider
 ```text
 Outlet → HomePage
 ├── Loading, LoadError, or empty state with Retry
-├── HeroBanner
+├── HeroBanner → Scrollable photos, overlaid copy and slide selectors
 ├── CategoryList
 └── ProductCollections
     ├── HomeCarousels (offers)
@@ -90,7 +92,7 @@ Outlet → CheckoutPage
 ├── Home link
 └── Controlled form
     ├── Name, mobile, and address fields with labels and inline errors
-    └── CartSummary → Submit button when all items are available
+    └── CartSummary → Editable quantities and a submit button when all cart lines are valid
 ```
 
 ### Unmatched path
@@ -152,12 +154,12 @@ src/
 
 With **Record why each component rendered while profiling** enabled, adding one product from `#/plp/dairy` produced one commit. The Profiler attributed the update to `Header` and `CartPanel`: the cart quantity and lines changed. The ranked chart includes header descendants but no `PlpPage`, `ProductGrid`, or `ProductCard`. The store's `add` action stays stable, so the add buttons do not re-render from that subscription either.
 
-The bonus recording used React DevTools Inline in an isolated local preview. The temporary inspector skipped unsupported fibers and tolerated missing hook stack frames; no application code or dependencies were modified for the recording. Attach the screenshot to the [bonus slot in the PR description](PR-WEEK-6.md#screenshot-2-bonus-profiler).
+The bonus recording used React DevTools Inline in an isolated local preview. The temporary inspector skipped unsupported fibers and tolerated missing hook stack frames.
 
 ## Scope and current limitations
 
 - Search runs in the browser over the catalog returned by the API.
 - The cart is stored locally. Checkout validates locally, clears the cart, and returns home; it does not submit an order or take payment.
-- `style.css` defines theme tokens, responsive layout, focus treatment and reduced motion. Icons are local SVG paths. The Vazirmatn font uses WOFF2 with its license in `public/Vazirmatn-OFL.txt`.
-- The orchard banner and grocery illustrations were generated for this store. The illustrations depict the type of food. `ProductArt` maps stable product IDs to `image/goods/<id>.webp` and falls back to the catalog emoji or a parcel when an image is unavailable. Recheck the mapping if the supplier reuses IDs.
+- `style.css` defines theme tokens, responsive layout and focus treatment. `HeroBanner.css` controls slide layout and reduced motion. `Icon.tsx` uses regular-weight Phosphor icons. The Vazirmatn font uses WOFF2 with its license in `public/Vazirmatn-OFL.txt`.
+- `ProductArt` maps stable product IDs to `image/goods/<id>.webp` and falls back to the catalog emoji or a parcel when an image is unavailable. Recheck the mapping if the supplier reuses IDs.
 - `npm test` runs the storefront regression tests with Node's native TypeScript support (Node 22.6+).

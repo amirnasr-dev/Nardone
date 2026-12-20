@@ -1,5 +1,29 @@
 # Nardone Changelog
 
+## [1.0.4] - 2026-12-20
+
+Refine the storefront layout, navigation and shopping experience.
+
+### Added
+
+- Added a four-slide storefront hero with swipe gestures, keyboard controls, slide indicators and automatic rotation every six seconds. Reduced motion disables automatic rotation.
+- Added a two-column mobile menu, a floating search button and a search panel with keyboard navigation.
+- Added quantity controls to product cards, search results, product details and the demo checkout summary.
+- Added regression tests for Persian search, discounted totals, stock limits, category filtering and checkout validation.
+
+### Changed
+
+- Updated the loading screen, typography, light and dark themes, product images and Phosphor icons.
+- Made product cards more compact on mobile and moved desktop shelf controls outside the cards.
+- Aligned promotional banner placement across screen sizes and linked each banner to its full product listing.
+- Updated the deployment workflow for the renamed Nardone repository while retaining the existing container image name.
+
+### Fixed
+
+- Searching for `شیر` no longer pulls in the whole bakery category through a partial match on `شیرینی`.
+- Fixed horizontal overflow in narrow listings with enlarged text and restored keyboard focus after cart item removal.
+- Blocked demo checkout when a saved cart contains missing, unavailable or over-stock items.
+
 ## [1.0.3] - 2026-11-27
 
 Restored Persian digits in Nardone prices after the rollback drill.
