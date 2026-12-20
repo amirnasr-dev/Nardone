@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import breadImage from "../../image/hero-bread.jpg";
 import fruitImage from "../../image/hero-fruit.jpg";
@@ -52,12 +52,38 @@ const slides = [
   },
 ];
 
+const slideInterval = 6000;
+
 export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   const [active, setActive] = useState(0);
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
+  const lastInteraction = useRef(0);
+  const pointerDown = useRef(false);
   const visibleSlides = catalog ? slides : slides.slice(0, 1);
+  const slideCount = visibleSlides.length;
+
+  useEffect(() => {
+    if (slideCount < 2) return;
+    let timer: number;
+
+    function advance() {
+      const element = track.current;
+      if (!element) return;
+      const remaining = slideInterval - (Date.now() - lastInteraction.current);
+      if (pointerDown.current || drag.current || element.contains(document.activeElement) || remaining > 0) {
+        timer = window.setTimeout(advance, Math.max(remaining, 250));
+        return;
+      }
+      const next = (active + 1) % slideCount;
+      element.scrollTo({ left: -next * element.clientWidth, behavior: "instant" });
+      setActive(next);
+    }
+
+    timer = window.setTimeout(advance, slideInterval);
+    return () => window.clearTimeout(timer);
+  }, [active, slideCount]);
 
   function currentIndex(element: HTMLDivElement) {
     return Math.max(0, Math.min(visibleSlides.length - 1,
@@ -67,11 +93,14 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   function select(index: number) {
     const element = track.current;
     if (!element) return;
+    lastInteraction.current = Date.now();
     element.scrollTo({ left: -index * element.clientWidth, behavior: "instant" });
     setActive(index);
   }
 
   function finishDrag() {
+    pointerDown.current = false;
+    lastInteraction.current = Date.now();
     const element = track.current;
     if (!element || !drag.current) return;
     suppressClick.current = drag.current.moved;
@@ -83,8 +112,13 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   return (
     <section className="daily-hero-carousel" aria-label="ویترین ناردونه">
       <div className="daily-hero-track" ref={track} dir="rtl"
-        onScroll={event => setActive(currentIndex(event.currentTarget))}
+        onScroll={event => {
+          lastInteraction.current = Date.now();
+          setActive(currentIndex(event.currentTarget));
+        }}
         onPointerDown={event => {
+          lastInteraction.current = Date.now();
+          pointerDown.current = true;
           suppressClick.current = false;
           if (!catalog || event.pointerType !== "mouse" || event.button !== 0) return;
           drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft, moved: false };
@@ -101,7 +135,12 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
         }}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
-        onPointerLeave={() => { if (!drag.current?.moved) drag.current = null; }}
+        onPointerLeave={() => {
+          if (!drag.current?.moved) {
+            drag.current = null;
+            pointerDown.current = false;
+          }
+        }}
         onDragStart={event => event.preventDefault()}
         onClickCapture={event => {
           if (!suppressClick.current) return;

@@ -94,6 +94,7 @@
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   border-radius: 20px;
@@ -136,6 +137,8 @@
   border-radius: 50%;
   background: var(--muted);
   opacity: .48;
+  transition: none;
+  animation: none;
 }
 
 .daily-hero-dots button[aria-current="true"]::after {
