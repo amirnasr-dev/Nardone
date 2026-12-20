@@ -54,57 +54,99 @@ const slides = [
 
 export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   const [active, setActive] = useState(0);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const slide = slides[active];
-  const category = catalog?.categories.find(({ slug }) => slug === slide.category);
-  const carouselId = category && catalog
-    ? configuredCategoryCarousel(catalog, category.id)?.id ?? category.slug
-    : "latest";
+  const track = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const visibleSlides = catalog ? slides : slides.slice(0, 1);
 
-  function move(direction: number) {
-    setActive(index => (index + direction + slides.length) % slides.length);
+  function currentIndex(element: HTMLDivElement) {
+    return Math.max(0, Math.min(visibleSlides.length - 1,
+      Math.round(Math.abs(element.scrollLeft) / element.clientWidth)));
+  }
+
+  function select(index: number) {
+    const element = track.current;
+    if (!element) return;
+    element.scrollTo({ left: -index * element.clientWidth, behavior: "instant" });
+    setActive(index);
+  }
+
+  function finishDrag() {
+    const element = track.current;
+    if (!element || !drag.current) return;
+    suppressClick.current = drag.current.moved;
+    drag.current = null;
+    element.classList.remove("is-dragging");
+    if (suppressClick.current) select(currentIndex(element));
   }
 
   return (
-    <section className="hero daily-hero" aria-label="ویترین ناردونه"
-      style={{ backgroundColor: slide.tone }}
-      onTouchStart={event => {
-        const touch = event.touches[0];
-        touchStart.current = { x: touch.clientX, y: touch.clientY };
-      }}
-      onTouchEnd={event => {
-        const start = touchStart.current;
-        touchStart.current = null;
-        if (!start || !catalog) return;
-        const touch = event.changedTouches[0];
-        const deltaX = touch.clientX - start.x;
-        const deltaY = touch.clientY - start.y;
-        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) move(deltaX > 0 ? 1 : -1);
-      }}
-      onTouchCancel={() => { touchStart.current = null; }}>
-      <img className="daily-hero-photo" key={slide.image} src={slide.image} alt=""
-        style={{ objectPosition: slide.position }} fetchPriority={active === 0 ? "high" : "auto"}
-        onError={event => { event.currentTarget.hidden = true; }} />
-      <div className="daily-hero-shade" style={{ backgroundColor: slide.tone }} />
-      {catalog && <>
-        <button className="daily-hero-arrow daily-hero-previous" type="button" aria-label="اسلاید قبلی"
-          onClick={() => move(-1)}><Icon name="right" size={22} /></button>
-        <button className="daily-hero-arrow daily-hero-next" type="button" aria-label="اسلاید بعدی"
-          onClick={() => move(1)}><Icon name="left" size={22} /></button>
-      </>}
-      <div className="hero-copy daily-hero-copy" aria-live="polite">
-        {catalog ? <>
-          <div className="daily-hero-time"><span>{slide.time}</span><span className="daily-hero-rule" /><span>هر روز با ناردونه</span></div>
-          <h1>{slide.title}</h1>
-          <p>{slide.text}</p>
-          <Link className="button" to="/plp/$carouselId" params={{ carouselId }} search={{ sort: "default" }}>
-            {slide.cta}<Icon name="left" size={20} />
-          </Link>
-        </> : <>
-          <h1>سوپرمارکت ناردونه</h1>
-          <p role="status">در حال دریافت کالاها…</p>
-        </>}
+    <section className="daily-hero-carousel" aria-label="ویترین ناردونه">
+      <div className="daily-hero-track" ref={track} dir="rtl"
+        onScroll={event => setActive(currentIndex(event.currentTarget))}
+        onPointerDown={event => {
+          suppressClick.current = false;
+          if (!catalog || event.pointerType !== "mouse" || event.button !== 0) return;
+          drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft, moved: false };
+        }}
+        onPointerMove={event => {
+          const start = drag.current;
+          if (!start) return;
+          const distance = event.clientX - start.x;
+          if (!start.moved && Math.abs(distance) < 6) return;
+          start.moved = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          event.currentTarget.classList.add("is-dragging");
+          event.currentTarget.scrollLeft = start.left - distance;
+        }}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onPointerLeave={() => { if (!drag.current?.moved) drag.current = null; }}
+        onDragStart={event => event.preventDefault()}
+        onClickCapture={event => {
+          if (!suppressClick.current) return;
+          suppressClick.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}>
+        {visibleSlides.map((slide, index) => {
+          const category = catalog?.categories.find(({ slug }) => slug === slide.category);
+          const carouselId = category && catalog
+            ? configuredCategoryCarousel(catalog, category.id)?.id ?? category.slug
+            : "latest";
+          return (
+            <div className="hero daily-hero" key={slide.category} style={{ backgroundColor: slide.tone }}
+              role="group" aria-label={`تصویر ${index + 1} از ${visibleSlides.length}`}
+              aria-hidden={index !== active}>
+              <img className="daily-hero-photo" src={slide.image} alt=""
+                style={{ objectPosition: slide.position }} draggable={false}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                onError={event => { event.currentTarget.hidden = true; }} />
+              <div className="daily-hero-shade" style={{ backgroundColor: slide.tone }} />
+              <div className="hero-copy daily-hero-copy">
+                {catalog ? <>
+                  <div className="daily-hero-time"><span>{slide.time}</span><span className="daily-hero-rule" /><span>هر روز با ناردونه</span></div>
+                  {index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
+                  <p>{slide.text}</p>
+                  <Link className="button" to="/plp/$carouselId" params={{ carouselId }} search={{ sort: "default" }}
+                    tabIndex={index === active ? 0 : -1}>
+                    {slide.cta}<Icon name="left" size={20} />
+                  </Link>
+                </> : <>
+                  <h1>سوپرمارکت ناردونه</h1>
+                  <p role="status">در حال دریافت کالاها…</p>
+                </>}
+              </div>
+            </div>
+          );
+        })}
       </div>
+      {catalog && <nav className="daily-hero-dots" aria-label="انتخاب تصویر">
+        {slides.map((slide, index) => (
+          <button key={slide.category} type="button" aria-label={`تصویر ${index + 1}: ${slide.title}`}
+            aria-current={index === active ? "true" : undefined} onClick={() => select(index)} />
+        ))}
+      </nav>}
     </section>
   );
 }
