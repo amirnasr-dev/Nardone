@@ -742,9 +742,32 @@ footer summary:hover { color: var(--gold); }
   .mobile-nav details { position: relative; }
   .mobile-nav summary { justify-content: center; width: 44px; height: 44px; color: var(--ink); border-radius: var(--small-radius); }
   .mobile-nav summary:hover, .mobile-nav details[open] > summary { background: var(--quiet); }
-  .mobile-nav .dropdown-menu { font-size: .9rem; }
-  .dropdown-menu li:not(.mobile-menu-link) + .mobile-menu-link { border-top: 1px solid var(--line); }
-  .mobile-menu-link a { justify-content: flex-start; gap: 10px; }
+  .mobile-nav .mobile-menu-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    width: min(360px, calc(100vw - 2 * var(--gutter)));
+    font-size: .9rem;
+  }
+
+  .mobile-menu-shortcuts {
+    padding-inline-end: 4px;
+    align-self: stretch;
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .mobile-menu-categories {
+    padding-inline-start: 4px;
+  }
+
+  .mobile-menu-columns a {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  .mobile-menu-shortcuts a {
+    justify-content: flex-start;
+  }
   .actions { gap: 8px; }
   .actions .button { min-width: 44px; padding-inline: 10px; }
   .cart-label { display: none; }

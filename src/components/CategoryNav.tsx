@@ -25,6 +25,20 @@ export default function CategoryNav({ categories, activeCategoryId, onPick, menu
 
   useDismissOutside(dropdown, close);
 
+  const allProducts = (
+    <li><Link to="/plp/$carouselId" params={{ carouselId: "latest" }} search={{ sort: "default" }}
+      onClick={() => onPick(null)}>
+      {mobile && <Icon name="grid" size={20} />}همهٔ کالاها
+    </Link></li>
+  );
+  const categoryItems = categories.map((category) => (
+    <li key={category.id}>
+      <StoreLink href={`#${category.slug}`} onClick={() => onPick(category.id)}>
+        {category.name}{activeCategoryId === category.id && <Icon name="check" />}
+      </StoreLink>
+    </li>
+  ));
+
   return (
     <nav className={mobile ? "mobile-nav" : "wrap nav-row"} aria-label="فروشگاه">
       {(categories.length > 0 || (mobile && mobileLinks.length > 0)) && (
@@ -38,24 +52,28 @@ export default function CategoryNav({ categories, activeCategoryId, onPick, menu
             <Icon name={mobile ? "menu" : "grid"} size={mobile ? 22 : 18} />
             {!mobile && <>دسته‌بندی‌ها<Icon name="down" size={16} /></>}
           </summary>
-          <ul className="dropdown-menu popup" onClick={close}>
-            <li><Link to="/plp/$carouselId" params={{ carouselId: "latest" }} search={{ sort: "default" }}
-              onClick={() => onPick(null)}>همهٔ کالاها</Link></li>
-            {categories.map((category) => (
-              <li key={category.id}>
-                <StoreLink href={`#${category.slug}`} onClick={() => onPick(category.id)}>
-                  {category.name}{activeCategoryId === category.id && <Icon name="check" />}
-                </StoreLink>
-              </li>
-            ))}
-            {mobile && mobileLinks.map(({ href, label }) => (
-              <li className="mobile-menu-link" key={href + label}>
-                <StoreLink href={href}>
-                  {href === "#contact" ? <>{label}<Icon name="phone" size={24} /></> : <><Icon name="tag" size={18} />{label}</>}
-                </StoreLink>
-              </li>
-            ))}
-          </ul>
+          {mobile ? (
+            <div className="dropdown-menu popup mobile-menu-columns" onClick={close}>
+              <ul className="mobile-menu-shortcuts" aria-label="دسترسی سریع">
+                {allProducts}
+                {mobileLinks.map(({ href, label }) => (
+                  <li key={href + label}>
+                    <StoreLink href={href}>
+                      <Icon name={href === "#contact" ? "phone" : "tag"} size={20} />{label}
+                    </StoreLink>
+                  </li>
+                ))}
+              </ul>
+              <ul className="mobile-menu-categories" aria-label="دسته‌بندی کالاها">
+                {categoryItems}
+              </ul>
+            </div>
+          ) : (
+            <ul className="dropdown-menu popup" onClick={close}>
+              {allProducts}
+              {categoryItems}
+            </ul>
+          )}
         </details>
       )}
       {!mobile && menu.map(({ href, label }) => (
