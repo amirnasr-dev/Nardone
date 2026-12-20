@@ -2,7 +2,6 @@ import { Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { HomeCategoryContext } from "../hooks/home-category";
 import { CatalogContext, useCatalog, useLoadCatalog } from "../hooks/useCatalog";
-import { useThemeStore } from "../hooks/useThemeStore";
 import Footer from "./Footer";
 import BrandIntro from "./BrandIntro";
 import Header from "./Header";
@@ -11,7 +10,6 @@ import { Notice } from "./Notice";
 
 function StorefrontLayout() {
   const state = useCatalog();
-  const theme = useThemeStore((state) => state.theme);
   const path = useLocation({ select: (location) => location.pathname });
   const previous = useRef(path);
   const main = useRef<HTMLElement>(null);
@@ -25,7 +23,7 @@ function StorefrontLayout() {
   }, [path]);
 
   return (
-    <div className="app" id="storefront-top" data-theme={theme}>
+    <div className="app" id="storefront-top">
       <button className="skip" onClick={() => {
         main.current?.focus();
         main.current?.scrollIntoView();
