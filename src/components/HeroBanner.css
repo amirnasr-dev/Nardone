@@ -203,6 +203,11 @@
   .daily-hero-viewport { border-radius: 0; }
   .daily-hero-track { border-radius: 0; }
   .daily-hero-content-layer { align-items: flex-end; }
+  .daily-hero-dots { gap: 0; margin-top: 4px; }
+  .daily-hero-dots button { width: 24px; height: 28px; }
+  .daily-hero-dots button::after { width: 7px; height: 7px; }
+  .daily-hero-dots button[aria-current="true"]::after { width: 9px; height: 9px; }
+  .daily-hero-dots button:focus-visible { outline-offset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
