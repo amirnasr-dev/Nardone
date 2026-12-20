@@ -668,16 +668,20 @@ footer bdi, footer .text-link { color: var(--gold); }
 @media (max-width: 760px) {
   .desktop-search-box { display: none; }
   .mobile-search-launch {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 4;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    grid-area: 1 / 3;
-    color: var(--ink);
-    border-radius: var(--small-radius);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--action);
+    color: var(--on-action);
+    box-shadow: var(--shadow);
   }
-
-  .mobile-search-launch:hover { background: var(--quiet); }
+  .mobile-search-launch:hover { background: var(--hover); }
   .mobile-search-panel {
     position: fixed;
     inset: auto 0 var(--search-keyboard-offset, 0px);
@@ -726,12 +730,12 @@ footer bdi, footer .text-link { color: var(--gold); }
   .hero::after { background: linear-gradient(0deg, rgb(20 23 13 / 97%) 0%, rgb(20 23 13 / 83%) 25%, rgb(20 23 13 / 30%) 55%, transparent 76%); }
   :root { --gutter: 16px; }
   .masthead {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: 4px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
     padding-block: 9px 10px;
   }
   .masthead .brand { grid-area: 1 / 2; justify-self: start; }
-  .masthead .actions { grid-area: 1 / 4; }
+  .masthead .actions { grid-area: 1 / 3; }
   .nav-row { display: none; }
   .mobile-nav { display: block; grid-area: 1 / 1; position: relative; z-index: 1; }
   .mobile-nav::after { content: ""; position: absolute; inset-inline-end: -5px; inset-block: 10px; width: 1px; background: var(--line); }
@@ -916,7 +920,7 @@ footer bdi, footer .text-link { color: var(--gold); }
 }
 
 @media (max-width: 370px) {
-  .masthead .mobile-search-launch, .masthead .theme-toggle { width: 38px; min-width: 38px; }
+  .masthead .theme-toggle { width: 38px; min-width: 38px; }
   .masthead .brand img { margin-inline-start: 2px; }
   .masthead .mobile-nav summary { width: 36px; }
   .masthead .mobile-nav::after { inset-inline-end: -2px; }
@@ -934,7 +938,6 @@ footer bdi, footer .text-link { color: var(--gold); }
 
 @container (max-width: 18rem) {
   .masthead { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .masthead .mobile-search-launch { grid-area: 1 / 3; }
   .masthead .actions { grid-area: 2 / 1 / auto / -1; justify-self: end; }
   .shelf .products:not(.skeleton) { grid-auto-columns: 85%; }
   .product-card .prices { min-height: 0; }

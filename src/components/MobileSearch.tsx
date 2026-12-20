@@ -51,7 +51,7 @@ export default function MobileSearch() {
     <>
       <button className="mobile-search-launch" type="button" aria-label="جست‌وجوی کالاها"
         aria-haspopup="dialog" aria-controls="mobile-search-panel" onClick={open}>
-        <Icon name="search" size={24} />
+        <Icon name="search" size={26} />
       </button>
       <dialog className="mobile-search-panel" id="mobile-search-panel" ref={dialog}
         aria-labelledby="mobile-search-title" onKeyDown={(event) => {
