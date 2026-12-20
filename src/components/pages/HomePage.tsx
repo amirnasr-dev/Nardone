@@ -29,7 +29,7 @@ export default function HomePage() {
   );
   return (
     <>
-      <HeroBanner hero={state.data.home.hero} />
+      <HeroBanner catalog={state.data} />
       <CategoryList categories={state.data.categories} />
       <ProductCollections
         catalog={state.data}
@@ -39,3 +39,4 @@ export default function HomePage() {
     </>
   );
 }
+

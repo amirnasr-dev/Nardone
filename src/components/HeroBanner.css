@@ -1,0 +1,121 @@
+.hero.daily-hero {
+  min-height: clamp(320px, 33vw, 420px);
+  touch-action: pan-y;
+}
+
+.hero.daily-hero::after {
+  content: none;
+}
+
+.hero.daily-hero .daily-hero-photo {
+  z-index: -2;
+}
+
+.daily-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(to left, #000 5%, #000 29%, #000d 39%, #0004 61%, transparent 84%);
+  pointer-events: none;
+}
+
+.hero.daily-hero .daily-hero-copy {
+  position: relative;
+  width: min(45%, 565px);
+  margin-right: 68px;
+  padding: 28px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  text-align: right;
+}
+
+.daily-hero-time {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f2d394;
+  font-size: .78rem;
+}
+
+.daily-hero-rule {
+  width: 28px;
+  height: 1px;
+  background: #e8bc66;
+}
+
+.hero.daily-hero h1 {
+  font-size: clamp(1.7rem, 3.2vw, 2.8rem);
+  text-wrap: balance;
+}
+
+.hero.daily-hero p {
+  margin: 0;
+  color: #ffefcf;
+}
+
+.hero.daily-hero .button {
+  padding: 10px 22px;
+}
+
+.daily-hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  background: #281c17a8;
+  color: #fff;
+}
+
+.daily-hero-previous { right: 12px; }
+.daily-hero-next { left: 12px; }
+
+.daily-hero-arrow:focus-visible {
+  outline: 2px solid #e8bc66;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .hero.daily-hero {
+    min-height: clamp(340px, 95vw, 420px);
+    align-items: flex-end;
+  }
+
+  .hero.daily-hero .daily-hero-photo {
+    object-position: center top !important;
+  }
+
+  .daily-hero-shade {
+    mask-image: linear-gradient(to top, #000 0%, #000 28%, #000d 45%, #0002 80%, transparent);
+  }
+
+  .hero.daily-hero .daily-hero-copy {
+    width: 100%;
+    margin: 0;
+    padding: 24px 48px;
+    gap: 8px;
+  }
+
+  .hero.daily-hero h1 {
+    font-size: clamp(1.35rem, 5.5vw, 1.8rem);
+  }
+
+  .hero.daily-hero .button {
+    padding: 8px 14px;
+  }
+
+  .daily-hero-arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .daily-hero-previous { right: 8px; }
+  .daily-hero-next { left: 8px; }
+}
