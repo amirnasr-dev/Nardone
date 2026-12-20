@@ -23,7 +23,7 @@
   position: relative;
   width: min(45%, 565px);
   margin-right: 68px;
-  padding: 28px 0;
+  padding: 20px 0 48px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -78,7 +78,7 @@
   .hero.daily-hero .daily-hero-copy {
     width: 100%;
     margin: 0;
-    padding: 24px clamp(20px, 7vw, 48px);
+    padding: 24px clamp(20px, 7vw, 48px) 46px;
     gap: 8px;
   }
 
@@ -230,7 +230,7 @@
 }
 
 @container (max-width: 20rem) {
-  .hero.daily-hero .daily-hero-copy { padding: 64px 16px 20px; }
+  .hero.daily-hero .daily-hero-copy { padding: 64px 16px 40px; }
   .daily-hero-time { flex-wrap: wrap; gap: 6px; }
   .daily-hero-rule { display: none; }
 }
