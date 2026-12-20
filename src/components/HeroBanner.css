@@ -45,7 +45,9 @@
   background: #e8bc66;
 }
 
-.hero.daily-hero h1, .hero.daily-hero h2 {
+.hero.daily-hero h2 {
+  font-weight: 900;
+  line-height: 1.45;
   font-size: clamp(1.7rem, 3.2vw, 2.8rem);
   text-wrap: balance;
 }
@@ -76,11 +78,11 @@
   .hero.daily-hero .daily-hero-copy {
     width: 100%;
     margin: 0;
-    padding: 24px 48px;
+    padding: 24px clamp(20px, 7vw, 48px);
     gap: 8px;
   }
 
-  .hero.daily-hero h1, .hero.daily-hero h2 {
+  .hero.daily-hero h2 {
     font-size: clamp(1.35rem, 5.5vw, 1.8rem);
   }
 
@@ -103,14 +105,39 @@
 
 .daily-hero-viewport {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   isolation: isolate;
   overflow: hidden;
   border-radius: 20px;
 }
 
-.hero.daily-hero.daily-hero-overlay {
+.daily-hero-track, .hero.daily-hero.daily-hero-overlay {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.hero-rotation {
   position: absolute;
-  inset: 0;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: rgb(26 15 10 / 70%);
+  color: white;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+}
+
+.hero-rotation:focus-visible, .daily-hero-track:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+
+.hero.daily-hero.daily-hero-overlay {
   display: grid;
   align-items: stretch;
   min-height: 0;
@@ -180,7 +207,7 @@
   height: 9px;
   border-radius: 50%;
   background: var(--muted);
-  opacity: .48;
+  opacity: .78;
   transition: none;
   animation: none;
 }
@@ -215,4 +242,10 @@
   .daily-hero-overlay.is-fading .daily-hero-content-layer.is-active {
     transition: none;
   }
+}
+
+@container (max-width: 20rem) {
+  .hero.daily-hero .daily-hero-copy { padding: 64px 16px 20px; }
+  .daily-hero-time { flex-wrap: wrap; gap: 6px; }
+  .daily-hero-rule { display: none; }
 }

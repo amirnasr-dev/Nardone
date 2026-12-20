@@ -5,6 +5,7 @@ import { useCatalog } from "../hooks/useCatalog";
 import { formatCount, formatPrice } from "../utils/format";
 import { LoadError } from "./Feedback";
 import Icon from "./Icon";
+import { Link } from "@tanstack/react-router";
 import ProductArt from "./ProductArt";
 
 export default function CartSummary({ editable = false, children }: { editable?: boolean; children?: ReactNode }) {
@@ -18,7 +19,11 @@ export default function CartSummary({ editable = false, children }: { editable?:
     <div className="feedback">
       <Icon name="cart" size={40} />
       <strong>سبد خریدتان خالی است</strong>
-      <p>با دکمهٔ + کنار هر کالا آن را به سبد اضافه کنید.</p>
+      <p>برای شروع، کنار کالای دلخواهتان روی «افزودن» بزنید.</p>
+      <Link to="/plp/$carouselId" params={{ carouselId: "latest" }} search={{ sort: "default" }} className="button"
+        onClick={event => event.currentTarget.closest("dialog")?.close()}>
+        دیدن همهٔ کالاها <Icon name="left" />
+      </Link>
     </div>
   );
   if (catalog.status === "loading") return <p role="status">در حال دریافت قیمت‌ها…</p>;
@@ -56,7 +61,8 @@ export default function CartSummary({ editable = false, children }: { editable?:
                   const row = event.currentTarget.closest("li");
                   const sibling = row?.nextElementSibling ?? row?.previousElementSibling;
                   const next = sibling?.querySelector<HTMLButtonElement>(".line-total button")
-                    ?? row?.closest("dialog")?.querySelector<HTMLButtonElement>(".text-link");
+                    ?? row?.closest("dialog")?.querySelector<HTMLButtonElement>(".text-link")
+                    ?? row?.closest("main");
                   next?.focus();
                   remove(productId);
                 }}

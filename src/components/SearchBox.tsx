@@ -43,10 +43,18 @@ export default function SearchBox({ mobile = false, onSelect }: SearchBoxProps) 
         input.current?.focus();
         setActive(false);
       }
+      if (event.nativeEvent.isComposing) return;
       if (event.target === input.current && (event.key === "ArrowDown" || event.key === "Enter")) {
         event.preventDefault();
         setActive(true);
-        root.current?.querySelector<HTMLAnchorElement>("li a")?.focus();
+        if (open) root.current?.querySelector<HTMLAnchorElement>("li a")?.focus();
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const row = event.target instanceof Element ? event.target.closest("li") : null;
+        if (!row) return;
+        event.preventDefault();
+        const next = event.key === "ArrowDown" ? row.nextElementSibling : row.previousElementSibling;
+        if (next) next.querySelector<HTMLAnchorElement>("a")?.focus();
+        else if (event.key === "ArrowUp") input.current?.focus();
       }
     }}>
       <div className="search-field">
@@ -55,11 +63,15 @@ export default function SearchBox({ mobile = false, onSelect }: SearchBoxProps) 
           aria-label="جست‌وجوی کالاها" value={query} ref={input}
           aria-controls={open ? resultsId : undefined}
           onFocus={() => setActive(true)} onClick={() => setActive(true)}
-          onChange={(event) => { setActive(true); setQuery(event.target.value); }} />
+          onChange={(event) => {
+            setActive(true);
+            setQuery(event.target.value);
+            root.current?.querySelector(".search-results")?.scrollTo(0, 0);
+          }} />
         {query && <button className="icon-button" aria-label="پاک کردن جست‌وجو" onClick={reset}><Icon name="close" /></button>}
       </div>
       {results && (
-        <div className="popup search-results" id={resultsId}>
+        <div className="popup search-results" id={resultsId} aria-label="نتایج جست‌وجو" role="region">
           {results.status === "loading" && <p role="status">در حال دریافت کالاها…</p>}
           {results.status === "empty" && <p role="status">کالایی برای «{query.trim()}» پیدا نشد. نام کوتاه‌تری را امتحان کنید.</p>}
           {results.status === "error" && <LoadError inline retry={state.retry} />}

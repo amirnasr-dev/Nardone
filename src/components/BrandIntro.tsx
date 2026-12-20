@@ -10,7 +10,11 @@ export default function BrandIntro({ loading }: BrandIntroProps) {
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMinimumElapsed(true), 1100);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMinimumElapsed(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setMinimumElapsed(true), 450);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -18,7 +22,7 @@ export default function BrandIntro({ loading }: BrandIntroProps) {
 
   useEffect(() => {
     if (!fading) return;
-    const timer = window.setTimeout(() => setFinished(true), 450);
+    const timer = window.setTimeout(() => setFinished(true), 250);
     return () => window.clearTimeout(timer);
   }, [fading]);
 

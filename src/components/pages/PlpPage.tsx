@@ -22,8 +22,10 @@ export default function PlpPage() {
     <section className="catalog-page">
       <HomeLink />
       <div className="section-header">
-        <h1>{carousel.title}</h1>
-        <span>{formatCount(products.length)} کالا</span>
+        <div className="catalog-heading">
+          <h1>{carousel.title}</h1>
+          <span>{formatCount(products.length)} کالا</span>
+        </div>
         <nav className="catalog-sort" aria-label="مرتب‌سازی کالاها">
           {(["default", "price"] as const).map((value) => (
             <Link key={value} to="/plp/$carouselId" params={{ carouselId }} search={{ sort: value }}

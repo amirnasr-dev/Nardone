@@ -4,6 +4,7 @@ import { addItem, setQty, summarizeCart } from "../src/cart/cart.ts";
 import { checkoutErrors } from "../src/cart/checkout.ts";
 import { latestProducts } from "../src/catalog/carousel-products.ts";
 import { productPrice, sortProducts } from "../src/catalog/product-price.ts";
+import { filterProductsByQuery } from "../src/catalog/filter-products.ts";
 
 const milk = {
   product: { id: 201, categoryId: 2, name: "شیر", price: 38000 },
@@ -11,6 +12,14 @@ const milk = {
   stock: 2,
 };
 const bread = { product: { id: 301, categoryId: 3, name: "نان", price: 35000 } };
+
+test("milk does not match the pastry category, and whole category names still work", () => {
+  const state = { status: "success", data: [milk, bread] };
+  const categories = [{ id: 3, name: "نان و شیرینی" }];
+  assert.deepEqual(filterProductsByQuery(state, "شير", categories).data, [milk]);
+  assert.deepEqual(filterProductsByQuery(state, "شیرینی", categories).data, [bread]);
+  assert.deepEqual(filterProductsByQuery(state, "نان و شیرینی", categories).data, [bread]);
+});
 
 test("shelf price, cheapest-first order, line amounts and total use the same discount", () => {
   const products = [bread, milk];

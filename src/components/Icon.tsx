@@ -19,8 +19,12 @@ import { TagIcon } from "@phosphor-icons/react/dist/csr/Tag";
 import { PhoneIcon } from "@phosphor-icons/react/dist/csr/Phone";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
+import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 
 const icons = {
+  pause: PauseIcon,
+  play: PlayIcon,
   search: MagnifyingGlassIcon,
   cart: ShoppingCartIcon,
   truck: TruckIcon,

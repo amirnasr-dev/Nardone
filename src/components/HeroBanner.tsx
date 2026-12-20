@@ -7,6 +7,7 @@ import pantryImage from "../../image/hero-pantry.jpg";
 import { configuredCategoryCarousel } from "../catalog/carousel-products";
 import type { Catalog } from "../types";
 import Icon from "./Icon";
+import { formatCount } from "../utils/format";
 import "./HeroBanner.css";
 
 const slides = [
@@ -58,7 +59,8 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   const [active, setActive] = useState(0);
   const [fadeContent, setFadeContent] = useState(false);
   const track = useRef<HTMLDivElement>(null);
-  const overlay = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [hovering, setHovering] = useState(false);
   const programmaticIndex = useRef<number | null>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -68,14 +70,23 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   const slideCount = visibleSlides.length;
 
   useEffect(() => {
-    if (slideCount < 2) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function update() {
+      if (motion.matches) setPaused(true);
+    }
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (slideCount < 2 || paused || hovering) return;
     let timer: number;
 
     function advance() {
       const element = track.current;
       if (!element) return;
       const remaining = slideInterval - (Date.now() - lastInteraction.current);
-      if (pointerDown.current || drag.current || overlay.current?.contains(document.activeElement) || remaining > 0) {
+      if (pointerDown.current || drag.current || document.hidden || remaining > 0) {
         timer = window.setTimeout(advance, Math.max(remaining, 250));
         return;
       }
@@ -88,7 +99,7 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
 
     timer = window.setTimeout(advance, slideInterval);
     return () => window.clearTimeout(timer);
-  }, [active, slideCount]);
+  }, [active, slideCount, paused, hovering]);
 
   function currentIndex(element: HTMLDivElement) {
     return Math.max(0, Math.min(visibleSlides.length - 1,
@@ -117,9 +128,27 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   }
 
   return (
-    <section className="daily-hero-carousel" aria-label="ویترین ناردونه">
+    <section className="daily-hero-carousel" aria-label="ویترین ناردونه"
+      onPointerEnter={event => { if (event.pointerType === "mouse") setHovering(true); }}
+      onPointerLeave={() => setHovering(false)}
+      onFocus={event => {
+        if (event.target.matches(":focus-visible") && !event.target.closest(".hero-rotation")) setPaused(true);
+      }}>
+      <h1 className="sr-only">سوپرمارکت ناردونه</h1>
       <div className="daily-hero-viewport">
+      {catalog && <button type="button" className="hero-rotation"
+        aria-label={paused ? "شروع نمایش خودکار تصاویر" : "توقف نمایش خودکار تصاویر"}
+        onClick={() => setPaused(!paused)}>
+        <Icon name={paused ? "play" : "pause"} size={19} />
+      </button>}
       <div className="daily-hero-track" ref={track} dir="rtl"
+        tabIndex={catalog ? 0 : -1} role="group" aria-label="تصاویر ویترین، جابه‌جایی با کلیدهای چپ و راست"
+        onKeyDown={event => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          setPaused(true);
+          select((active + (event.key === "ArrowLeft" ? 1 : -1) + slideCount) % slideCount);
+        }}
         onScroll={event => {
           lastInteraction.current = Date.now();
           const index = currentIndex(event.currentTarget);
@@ -169,12 +198,12 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
               aria-hidden="true">
               <img className="daily-hero-photo" src={slide.image} alt=""
                 style={{ objectPosition: slide.position }} draggable={false}
-                fetchPriority={index === 0 ? "high" : "auto"}
+                fetchPriority={index === 0 ? "high" : "low"}
                 onError={event => { event.currentTarget.hidden = true; }} />
             </div>
         ))}
       </div>
-      <div className={`hero daily-hero daily-hero-overlay${fadeContent ? " is-fading" : ""}`} ref={overlay}>
+      <div className={`hero daily-hero daily-hero-overlay${fadeContent ? " is-fading" : ""}`}>
         <div className="daily-hero-shade" style={{ backgroundColor: visibleSlides[active]?.tone ?? slides[0].tone }} />
         {visibleSlides.map((slide, index) => {
           const category = catalog?.categories.find(({ slug }) => slug === slide.category);
@@ -183,19 +212,19 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
             : "latest";
           return (
             <div className={`daily-hero-content-layer${index === active ? " is-active" : ""}`}
-              key={slide.category} role="group" aria-label={`تصویر ${index + 1} از ${visibleSlides.length}`}
+              key={slide.category} role="group" aria-label={`تصویر ${formatCount(index + 1)} از ${formatCount(visibleSlides.length)}`}
               aria-hidden={index !== active}>
               <div className="hero-copy daily-hero-copy">
                 {catalog ? <>
                   <div className="daily-hero-time"><span>{slide.time}</span><span className="daily-hero-rule" /><span>هر روز با ناردونه</span></div>
-                  {index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
+                  <h2>{slide.title}</h2>
                   <p>{slide.text}</p>
                   <Link className="button" to="/plp/$carouselId" params={{ carouselId }} search={{ sort: "default" }}
                     tabIndex={index === active ? 0 : -1}>
                     {slide.cta}<Icon name="left" size={20} />
                   </Link>
                 </> : <>
-                  <h1>سوپرمارکت ناردونه</h1>
+                  <h2>سوپرمارکت ناردونه</h2>
                   <p role="status">در حال دریافت کالاها…</p>
                 </>}
               </div>
@@ -206,7 +235,7 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
       </div>
       {catalog && <nav className="daily-hero-dots" aria-label="انتخاب تصویر">
         {slides.map((slide, index) => (
-          <button key={slide.category} type="button" aria-label={`تصویر ${index + 1}: ${slide.title}`}
+          <button key={slide.category} type="button" aria-label={`تصویر ${formatCount(index + 1)}: ${slide.title}`}
             aria-current={index === active ? "true" : undefined} onClick={() => select(index)} />
         ))}
       </nav>}

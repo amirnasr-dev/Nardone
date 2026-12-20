@@ -65,7 +65,7 @@ export default function CheckoutPage() {
           </div>
           <section className="order-summary">
             <h2>خلاصهٔ خرید</h2>
-            <CartSummary>
+            <CartSummary editable>
               <button className="button" type="submit">ثبت سفارش آزمایشی <Icon name="left" /></button>
             </CartSummary>
           </section>

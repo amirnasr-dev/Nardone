@@ -11,6 +11,7 @@ import CartPanel from "./CartPanel";
 import CategoryNav from "./CategoryNav";
 import Icon from "./Icon";
 import SearchBox from "./SearchBox";
+import MobileSearch from "./MobileSearch";
 import ThemeToggle from "./ThemeToggle";
 
 type HeaderProps = {
@@ -64,6 +65,7 @@ export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps
             <span className="brand-word"><span className="sr-only">سوپرمارکت </span>ناردونه<small>{shop?.slogan ?? "تازه، نزدیک، به‌صرفه"}</small></span>
           </Link>
           <SearchBox />
+          <MobileSearch />
           <div className="actions">
             <ThemeToggle />
             <button id="shopping-cart-button" className="button" type="button" aria-haspopup="dialog"
