@@ -251,3 +251,18 @@
   .daily-hero-time { flex-wrap: wrap; gap: 6px; }
   .daily-hero-rule { display: none; }
 }
+
+@media (min-width: 761px) {
+  .hero.daily-hero .daily-hero-copy { gap: 16px; }
+  .daily-hero-time { gap: 12px; font-size: .78rem; }
+  .daily-hero-rule { width: 28px; }
+  .hero.daily-hero h2 { font-size: clamp(1.7rem, 3.2vw, 2.8rem); }
+  .hero.daily-hero p { font-size: clamp(.95rem, 1.2vw, 1.05rem); }
+  .hero.daily-hero .button {
+    padding: 10px 22px;
+    min-height: 44px;
+    font-size: .94rem;
+    gap: 16px;
+  }
+  .hero.daily-hero .button svg { width: 20px; height: 20px; }
+}
