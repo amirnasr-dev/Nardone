@@ -59,6 +59,8 @@
 
 .hero.daily-hero .button {
   padding: 10px 22px;
+  position: relative;
+  top: 6px;
 }
 
 @media (max-width: 760px) {
