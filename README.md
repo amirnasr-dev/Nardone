@@ -4,7 +4,7 @@
 
 Nardone (ناردونه) is a Persian, right-to-left grocery storefront built with React, TypeScript, Vite, TanStack Router and Zustand.
 
-[Open the storefront](https://semver-shop.vercel.app/) · [Release notes](CHANGELOG.md) · [Architecture](DESIGN.md)
+[Open the storefront](https://nardone-shop.vercel.app/) · [Release notes](CHANGELOG.md) · [Architecture](DESIGN.md)
 
 ## Try the storefront
 
