@@ -56,7 +56,10 @@ const slideInterval = 6000;
 
 export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   const [active, setActive] = useState(0);
+  const [fadeContent, setFadeContent] = useState(false);
   const track = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  const programmaticIndex = useRef<number | null>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const lastInteraction = useRef(0);
@@ -72,11 +75,13 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
       const element = track.current;
       if (!element) return;
       const remaining = slideInterval - (Date.now() - lastInteraction.current);
-      if (pointerDown.current || drag.current || element.contains(document.activeElement) || remaining > 0) {
+      if (pointerDown.current || drag.current || overlay.current?.contains(document.activeElement) || remaining > 0) {
         timer = window.setTimeout(advance, Math.max(remaining, 250));
         return;
       }
       const next = (active + 1) % slideCount;
+      programmaticIndex.current = next;
+      setFadeContent(false);
       element.scrollTo({ left: -next * element.clientWidth, behavior: "instant" });
       setActive(next);
     }
@@ -94,6 +99,8 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
     const element = track.current;
     if (!element) return;
     lastInteraction.current = Date.now();
+    programmaticIndex.current = index;
+    setFadeContent(true);
     element.scrollTo({ left: -index * element.clientWidth, behavior: "instant" });
     setActive(index);
   }
@@ -111,12 +118,21 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
 
   return (
     <section className="daily-hero-carousel" aria-label="ویترین ناردونه">
+      <div className="daily-hero-viewport">
       <div className="daily-hero-track" ref={track} dir="rtl"
         onScroll={event => {
           lastInteraction.current = Date.now();
-          setActive(currentIndex(event.currentTarget));
+          const index = currentIndex(event.currentTarget);
+          if (programmaticIndex.current === index) {
+            programmaticIndex.current = null;
+          } else if (index !== active) {
+            programmaticIndex.current = null;
+            setFadeContent(true);
+          }
+          setActive(index);
         }}
         onPointerDown={event => {
+          programmaticIndex.current = null;
           lastInteraction.current = Date.now();
           pointerDown.current = true;
           suppressClick.current = false;
@@ -148,20 +164,27 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
           event.preventDefault();
           event.stopPropagation();
         }}>
+        {visibleSlides.map((slide, index) => (
+            <div className="hero daily-hero" key={slide.category} style={{ backgroundColor: slide.tone }}
+              aria-hidden="true">
+              <img className="daily-hero-photo" src={slide.image} alt=""
+                style={{ objectPosition: slide.position }} draggable={false}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                onError={event => { event.currentTarget.hidden = true; }} />
+            </div>
+        ))}
+      </div>
+      <div className={`hero daily-hero daily-hero-overlay${fadeContent ? " is-fading" : ""}`} ref={overlay}>
+        <div className="daily-hero-shade" style={{ backgroundColor: visibleSlides[active]?.tone ?? slides[0].tone }} />
         {visibleSlides.map((slide, index) => {
           const category = catalog?.categories.find(({ slug }) => slug === slide.category);
           const carouselId = category && catalog
             ? configuredCategoryCarousel(catalog, category.id)?.id ?? category.slug
             : "latest";
           return (
-            <div className="hero daily-hero" key={slide.category} style={{ backgroundColor: slide.tone }}
-              role="group" aria-label={`تصویر ${index + 1} از ${visibleSlides.length}`}
+            <div className={`daily-hero-content-layer${index === active ? " is-active" : ""}`}
+              key={slide.category} role="group" aria-label={`تصویر ${index + 1} از ${visibleSlides.length}`}
               aria-hidden={index !== active}>
-              <img className="daily-hero-photo" src={slide.image} alt=""
-                style={{ objectPosition: slide.position }} draggable={false}
-                fetchPriority={index === 0 ? "high" : "auto"}
-                onError={event => { event.currentTarget.hidden = true; }} />
-              <div className="daily-hero-shade" style={{ backgroundColor: slide.tone }} />
               <div className="hero-copy daily-hero-copy">
                 {catalog ? <>
                   <div className="daily-hero-time"><span>{slide.time}</span><span className="daily-hero-rule" /><span>هر روز با ناردونه</span></div>
@@ -179,6 +202,7 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
             </div>
           );
         })}
+      </div>
       </div>
       {catalog && <nav className="daily-hero-dots" aria-label="انتخاب تصویر">
         {slides.map((slide, index) => (
