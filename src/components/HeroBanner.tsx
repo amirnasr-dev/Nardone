@@ -13,7 +13,7 @@ import "./HeroBanner.css";
 const slides = [
   {
     title: "صبح را تازه شروع کن",
-    text: "نان تازه با عطر دل‌انگیز صبح.",
+    text: "نان تازه با عطر دل‌انگیز صبح",
     cta: "مشاهده نان‌ها",
     category: "bakery",
     image: breadImage,
@@ -23,7 +23,7 @@ const slides = [
   },
   {
     title: "طعم تازهٔ بازار",
-    text: "میوه‌های تازه برای هر روز.",
+    text: "میوه‌های تازه برای هر روز",
     cta: "مشاهده محصولات",
     category: "fruits",
     image: fruitImage,
@@ -33,7 +33,7 @@ const slides = [
   },
   {
     title: "لحظه‌های خوشمزه",
-    text: "لبنیات تازه برای عصرانه.",
+    text: "لبنیات تازه برای عصرانه",
     cta: "مشاهده لبنیات",
     category: "dairy",
     image: dairyImage,
@@ -43,7 +43,7 @@ const slides = [
   },
   {
     title: "خانه‌ای همیشه آماده",
-    text: "ضروریات روزمرهٔ آشپزخانه.",
+    text: "ضروریات روزمرهٔ آشپزخانه",
     cta: "مشاهده کالاها",
     category: "pantry",
     image: pantryImage,
