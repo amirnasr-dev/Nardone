@@ -1,9 +1,13 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { toProductViews } from "../api/product-views";
 import * as api from "../api/shop-api";
-import type { Catalog, LoadState } from "../types";
+import type { Catalog, LoadState, Shop } from "../types";
 
-export type CatalogState = LoadState<Catalog> & { retry: () => void };
+export type CatalogState = LoadState<Catalog> & {
+  retry: () => void;
+  shop: Shop | null;
+  retryShop: (() => void) | null;
+};
 export const CatalogContext = createContext<CatalogState | null>(null);
 
 export function useCatalog(): CatalogState {
@@ -15,16 +19,19 @@ export function useCatalog(): CatalogState {
 export function useLoadCatalog(): CatalogState {
   const [state, setState] = useState<LoadState<Catalog>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [shop, setShop] = useState<Shop | null>(null);
+  const [shopFailed, setShopFailed] = useState(false);
+  const [shopAttempt, setShopAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
     Promise.all([
       api.fetchProducts(), api.fetchOffers(), api.fetchStock(),
-      api.fetchCategories(), api.fetchShop(), api.fetchHome(),
+      api.fetchCategories(), api.fetchHome(),
     ])
-      .then(([products, offers, stock, categories, shop, home]) => {
+      .then(([products, offers, stock, categories, home]) => {
         if (ignore) return;
-        const data: Catalog = { products: toProductViews(products, offers, stock), categories, shop, home };
+        const data: Catalog = { products: toProductViews(products, offers, stock), categories, home };
         setState(data.products.length ? { status: "success", data } : { status: "empty", data });
       })
       .catch((error: unknown) => {
@@ -34,10 +41,24 @@ export function useLoadCatalog(): CatalogState {
     return () => { ignore = true; };
   }, [attempt]);
 
+  // Store details are only needed by the header and footer.
+  useEffect(() => {
+    let ignore = false;
+    api.fetchShop()
+      .then((data) => { if (!ignore) setShop(data); })
+      .catch(() => { if (!ignore) setShopFailed(true); });
+    return () => { ignore = true; };
+  }, [shopAttempt]);
+
+  const retryShop = () => {
+    setShopFailed(false);
+    setShopAttempt((current) => current + 1);
+  };
+
   const retry = () => {
     setState({ status: "loading" });
     setAttempt((current) => current + 1);
   };
 
-  return { ...state, retry };
+  return { ...state, retry, shop, retryShop: shopFailed ? retryShop : null };
 }

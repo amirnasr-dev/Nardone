@@ -16,10 +16,25 @@
       }
     </style>
     <title>سوپرمارکت ناردونه</title>
+    <link rel="preload" as="image" fetchpriority="high" href="./image/pomegranate-logo-02.svg">
     <link rel="icon" href="./image/pomegranate-logo-02.svg">
     <meta name="author" content="Amirhossein Nasr">
+    <template id="home-preload">
+      <link rel="preload" as="image" fetchpriority="high" href="./image/hero-bread-mobile.webp" media="(max-width: 520px)">
+      <link rel="preload" as="image" fetchpriority="high" href="./image/hero-bread.webp" media="(width > 520px)">
+    </template>
+    <script>
+      if (!location.hash || /^#\/?(?:[?#]|$)/.test(location.hash)) {
+        document.head.append(document.getElementById("home-preload").content);
+      }
+    </script>
   </head>
   <body>
+    <div id="brand-intro" class="brand-intro" role="status" aria-label="در حال بارگذاری ناردونه">
+      <div class="intro-loader" aria-hidden="true">
+        <img src="./image/pomegranate-logo-02.svg" width="72" height="72" alt="">
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
