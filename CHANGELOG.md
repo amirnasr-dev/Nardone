@@ -1,5 +1,18 @@
 # Nardone Changelog
 
+## [1.0.5] - 2026-12-21
+
+Improve storefront loading performance and image delivery.
+
+### Changed
+
+- Serve responsive WebP hero photographs, prioritize the first slide, and defer subsequent images until the first is ready.
+- Compress the IranYekanX variable font to WOFF2 while preserving its weight range.
+- Show the branded loader from the initial HTML and fade it independently of catalog loading.
+- Start the five catalog requests earlier and fetch store details separately.
+- Display the hero copy while catalog data is pending and provide a separate retry for unavailable store details.
+- Update the production storefront link to nardone-shop.vercel.app.
+
 ## [1.0.4] - 2026-12-20
 
 Refine the storefront layout, navigation and shopping experience.
