@@ -31,7 +31,6 @@ All routes share this frame:
 ```text
 index.html → src/main.tsx → StrictMode → App → RouterProvider
 └── Layout → CatalogContext
-    ├── BrandIntro
     └── StorefrontLayout
         ├── Header
         │   ├── SearchBox → Inline results with product links and quantity feedback
@@ -119,7 +118,9 @@ Outlet → NotFound
 
 ## Data flow and effects
 
-- `Layout` calls `useLoadCatalog`, which loads products, offers, stock, categories, shop information, and home-page configuration together with `Promise.all` through `src/api/shop-api.ts`. The layout provides the result through `CatalogContext`; `useCatalog()` reads it without starting another request.
+- The initial HTML displays the brand logo while the application downloads. Once `Layout` mounts, the intro fades independently of the catalog. Only the home route preloads a hero image, choosing the mobile or desktop asset for the current viewport.
+- Production HTML preloads the five catalog URLs from `src/api/catalog-urls.ts`. `useLoadCatalog` loads products, offers, stock, categories and home configuration together through `src/api/shop-api.ts`. The layout provides the result through `CatalogContext` and `useCatalog()` reads it without starting another request.
+- The header and footer use shop information fetched independently. If it fails, the announcement bar offers a separate retry and the product list remains usable.
 - Network access is kept in `src/api/client.ts`. API guards validate responses; malformed list entries are discarded with a warning, while an invalid response or failed request produces the error state.
 - The loading effect depends on `[attempt]`. Its cleanup sets an `ignore` flag so a completed request from a cleaned-up effect cannot update the page.
 - The Retry button calls the shared `retry` action, which switches the state to `loading` and increments `attempt`, starting the requests again.

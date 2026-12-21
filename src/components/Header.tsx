@@ -21,7 +21,7 @@ type HeaderProps = {
 export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps) {
   const state = useCatalog();
   const catalog = state.status === "success" || state.status === "empty" ? state.data : null;
-  const shop = catalog?.shop;
+  const { shop, retryShop } = state;
   const empty = state.status === "empty";
   const cartCount = useCartStore((state) => countCartItems(state.lines));
   const headerRef = useRef<HTMLElement>(null);
@@ -53,6 +53,7 @@ export default function Header({ activeCategoryId, onCategoryPick }: HeaderProps
     <>
       {state.status !== "error" && <div className="announcement" role="region" aria-label="اطلاعیهٔ فروشگاه">
         {shop?.notice && <><Icon name="truck" />{shop.notice.replace(/^🚚\s*/u, "")}</>}
+        {retryShop && <button type="button" onClick={retryShop}>دریافت دوبارهٔ اطلاعات فروشگاه</button>}
       </div>}
       <header className="site-header" ref={headerRef}>
         <div className="wrap masthead">

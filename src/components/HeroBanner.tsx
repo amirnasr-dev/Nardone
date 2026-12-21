@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import breadImage from "../../image/hero-bread.jpg";
-import fruitImage from "../../image/hero-fruit.jpg";
-import dairyImage from "../../image/hero-dairy.jpg";
-import pantryImage from "../../image/hero-pantry.jpg";
+import breadImage from "../../image/hero-bread.webp";
+import breadMobile from "../../image/hero-bread-mobile.webp";
+import fruitImage from "../../image/hero-fruit.webp";
+import fruitMobile from "../../image/hero-fruit-mobile.webp";
+import dairyImage from "../../image/hero-dairy.webp";
+import dairyMobile from "../../image/hero-dairy-mobile.webp";
+import pantryImage from "../../image/hero-pantry.webp";
+import pantryMobile from "../../image/hero-pantry-mobile.webp";
 import { configuredCategoryCarousel } from "../catalog/carousel-products";
 import type { Catalog } from "../types";
 import Icon from "./Icon";
@@ -17,6 +21,7 @@ const slides = [
     cta: "مشاهده نان‌ها",
     category: "bakery",
     image: breadImage,
+    mobile: breadMobile,
     tone: "#502d19",
     position: "42% 52%",
     time: "۰۷:۳۰",
@@ -27,6 +32,7 @@ const slides = [
     cta: "مشاهده محصولات",
     category: "fruits",
     image: fruitImage,
+    mobile: fruitMobile,
     tone: "#46151f",
     position: "40% 50%",
     time: "۱۲:۰۰",
@@ -37,6 +43,7 @@ const slides = [
     cta: "مشاهده لبنیات",
     category: "dairy",
     image: dairyImage,
+    mobile: dairyMobile,
     tone: "#3d4024",
     position: "38% 60%",
     time: "۱۶:۳۰",
@@ -47,6 +54,7 @@ const slides = [
     cta: "مشاهده کالاها",
     category: "pantry",
     image: pantryImage,
+    mobile: pantryMobile,
     tone: "#293b28",
     position: "38% 50%",
     time: "۲۰:۰۰",
@@ -57,6 +65,7 @@ const slideInterval = 6000;
 
 export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   const [active, setActive] = useState(0);
+  const [firstSettled, setFirstSettled] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [hovering, setHovering] = useState(false);
@@ -78,7 +87,7 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
   }, []);
 
   useEffect(() => {
-    if (slideCount < 2 || reducedMotion || hovering || keyboardFocused) return;
+    if (!firstSettled || slideCount < 2 || reducedMotion || hovering || keyboardFocused) return;
     let timer: number;
 
     function advance() {
@@ -90,12 +99,17 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
         return;
       }
       const next = (active + 1) % slideCount;
+      const photo = element.children[next]?.querySelector("img");
+      if (photo && !photo.complete) {
+        timer = window.setTimeout(advance, 250);
+        return;
+      }
       element.scrollTo({ left: -next * element.clientWidth, behavior: "smooth" });
     }
 
     timer = window.setTimeout(advance, slideInterval);
     return () => window.clearTimeout(timer);
-  }, [active, slideCount, reducedMotion, hovering, keyboardFocused]);
+  }, [active, slideCount, firstSettled, reducedMotion, hovering, keyboardFocused]);
 
   function currentIndex(element: HTMLDivElement) {
     return Math.max(0, Math.min(visibleSlides.length - 1,
@@ -179,10 +193,20 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
         {visibleSlides.map((slide, index) => (
             <div className="hero daily-hero" key={slide.category} style={{ backgroundColor: slide.tone }}
               aria-hidden="true">
-              <img className="daily-hero-photo" src={slide.image} alt=""
-                style={{ objectPosition: slide.position }} draggable={false}
-                fetchPriority={index === 0 ? "high" : "low"}
-                onError={event => { event.currentTarget.hidden = true; }} />
+              {(index === 0 || firstSettled || active === index) && (
+                <picture>
+                  <source media="(max-width: 520px)" srcSet={slide.mobile} />
+                  <img className="daily-hero-photo" src={slide.image} alt=""
+                    style={{ objectPosition: slide.position }} draggable={false}
+                    fetchPriority={index === 0 ? "high" : "low"}
+                    decoding="async"
+                    onLoad={() => { if (index === 0) setFirstSettled(true); }}
+                    onError={event => {
+                      event.currentTarget.hidden = true;
+                      if (index === 0) setFirstSettled(true);
+                    }} />
+                </picture>
+              )}
             </div>
         ))}
       </div>
@@ -198,18 +222,15 @@ export default function HeroBanner({ catalog }: { catalog?: Catalog }) {
               key={slide.category} role="group" aria-label={`تصویر ${formatCount(index + 1)} از ${formatCount(visibleSlides.length)}`}
               aria-hidden={index !== active}>
               <div className="hero-copy daily-hero-copy">
-                {catalog ? <>
-                  <div className="daily-hero-time"><span>{slide.time}</span><span className="daily-hero-rule" /><span>هر روز با ناردونه</span></div>
-                  <h2>{slide.title}</h2>
-                  <p>{slide.text}</p>
+                <div className="daily-hero-time"><span>{slide.time}</span><span className="daily-hero-rule" /><span>هر روز با ناردونه</span></div>
+                <h2>{slide.title}</h2>
+                <p>{slide.text}</p>
+                {catalog ? (
                   <Link className="button" to="/plp/$carouselId" params={{ carouselId }} search={{ sort: "default" }}
                     tabIndex={index === active ? 0 : -1}>
                     {slide.cta}<Icon name="left" size={20} />
                   </Link>
-                </> : <>
-                  <h2>سوپرمارکت ناردونه</h2>
-                  <p role="status">در حال دریافت کالاها…</p>
-                </>}
+                ) : <span className="daily-hero-loading" role="status">در حال دریافت کالاها…</span>}
               </div>
             </div>
           );

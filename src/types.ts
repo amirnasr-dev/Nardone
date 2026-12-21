@@ -119,5 +119,4 @@ export interface Catalog {
   products: ProductView[];
   categories: Category[];
   home: Home;
-  shop: Shop;
 }

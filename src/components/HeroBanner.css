@@ -72,6 +72,12 @@
   height: 22px;
 }
 
+.daily-hero-loading {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
 @media (max-width: 760px) {
   .hero.daily-hero {
     min-height: clamp(340px, 95vw, 420px);
@@ -253,6 +259,7 @@
 }
 
 @media (min-width: 761px) {
+  .daily-hero-loading { min-height: 44px; }
   .hero.daily-hero .daily-hero-copy { gap: 16px; }
   .daily-hero-time { gap: 12px; font-size: .78rem; }
   .daily-hero-rule { width: 28px; }
